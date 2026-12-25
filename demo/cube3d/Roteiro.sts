@@ -1,0 +1,186 @@
+// O mesmo cubo de Main.sts, escrito como roteiro: sem package, sem classe e sem import.
+// Faces coloridas, textura gerada por BitmapData e luz difusa.
+
+var rotationYaw:Number = 35;
+var rotationPitch:Number = 25;
+var frames:int;
+var label:TextField;
+
+var context:Context3D;
+var indices:IndexBuffer3D;
+var model:Matrix3D = new Matrix3D();
+var projection:PerspectiveMatrix3D = new PerspectiveMatrix3D();
+var dragging:Boolean;
+var lastX:Number;
+var lastY:Number;
+var since:int;
+var counted:int;
+
+// área transparente que recebe o mouse no palco 2D (o 3D fica atrás)
+graphics.beginFill(0, 0);
+graphics.drawRect(0, 0, stage.stageWidth, stage.stageHeight);
+graphics.endFill();
+
+label = new TextField();
+label.defaultTextFormat = new TextFormat("Arial", 24, 0xffffff, true);
+label.width = 320;
+label.height = 36;
+label.x = 14;
+label.y = 10;
+label.selectable = false;
+label.text = "iniciando...";
+addChild(label);
+
+stage.addEventListener(MouseEvent.MOUSE_DOWN, onDown);
+stage.addEventListener(MouseEvent.MOUSE_MOVE, onMove);
+stage.addEventListener(MouseEvent.MOUSE_UP, onUp);
+
+var stage3D:Stage3D = stage.stage3Ds[0];
+stage3D.addEventListener(Event.CONTEXT3D_CREATE, onContext);
+stage3D.addEventListener(ErrorEvent.ERROR, onError);
+stage3D.requestContext3D();
+
+function onError(e:ErrorEvent):void {
+  label.text = e.text;
+}
+
+function onContext(e:Event):void {
+  context = stage.stage3Ds[0].context3D;
+  context.configureBackBuffer(stage.stageWidth, stage.stageHeight, 2, true);
+  context.setCulling(Context3DTriangleFace.NONE); // a profundidade já esconde as faces de trás
+  createCube();
+  createProgram();
+  createTexture();
+  projection.perspectiveFieldOfViewLH(45 * Math.PI / 180, stage.stageWidth / stage.stageHeight, 0.1, 100);
+  since = getTimer();
+  addEventListener(Event.ENTER_FRAME, onFrame);
+}
+
+/** 24 vértices: posição (3), cor (3), normal (3), uv (2). */
+function createCube():void {
+  var faces:Array = [
+    [[0, 0, -1], [1, 0, 0], [0, 1, 0], 0xe5484d],
+    [[0, 0, 1], [-1, 0, 0], [0, 1, 0], 0x30a46c],
+    [[-1, 0, 0], [0, 0, -1], [0, 1, 0], 0x3e63dd],
+    [[1, 0, 0], [0, 0, 1], [0, 1, 0], 0xf5d90a],
+    [[0, 1, 0], [1, 0, 0], [0, 0, 1], 0xd6409f],
+    [[0, -1, 0], [1, 0, 0], [0, 0, -1], 0x00a2c7]
+  ];
+  var corners:Array = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  var vertices:Vector.<Number> = new Vector.<Number>();
+  var order:Vector.<uint> = new Vector.<uint>();
+  for (var f:int = 0; f < faces.length; f++) {
+    var normal:Array = faces[f][0];
+    var right:Array = faces[f][1];
+    var up:Array = faces[f][2];
+    var color:uint = faces[f][3];
+    for each (var corner:Array in corners) {
+      for (var axis:int = 0; axis < 3; axis++) {
+        vertices.push(normal[axis] + right[axis] * corner[0] + up[axis] * corner[1]);
+      }
+      vertices.push((color >> 16 & 255) / 255, (color >> 8 & 255) / 255, (color & 255) / 255);
+      vertices.push(normal[0], normal[1], normal[2]);
+      vertices.push((corner[0] + 1) / 2, (1 - corner[1]) / 2);
+    }
+    var base:uint = f * 4;
+    order.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+
+  var buffer:VertexBuffer3D = context.createVertexBuffer(24, 11);
+  buffer.uploadFromVector(vertices, 0, 24);
+  indices = context.createIndexBuffer(order.length);
+  indices.uploadFromVector(order, 0, order.length);
+  context.setVertexBufferAt(0, buffer, 0, Context3DVertexBufferFormat.FLOAT_3);
+  context.setVertexBufferAt(1, buffer, 3, Context3DVertexBufferFormat.FLOAT_3);
+  context.setVertexBufferAt(2, buffer, 6, Context3DVertexBufferFormat.FLOAT_3);
+  context.setVertexBufferAt(3, buffer, 9, Context3DVertexBufferFormat.FLOAT_2);
+}
+
+function createProgram():void {
+  var vertex:AGALMiniAssembler = new AGALMiniAssembler();
+  vertex.assemble(Context3DProgramType.VERTEX, [
+    "m44 op, va0, vc0",
+    "m33 vt0.xyz, va2, vc4",
+    "mov vt0.w, va2.w",
+    "mov v0, va1",
+    "mov v1, vt0",
+    "mov v2, va3"
+  ].join("\n"));
+  var fragment:AGALMiniAssembler = new AGALMiniAssembler();
+  fragment.assemble(Context3DProgramType.FRAGMENT, [
+    "tex ft0, v2, fs0 <2d,linear,nomip,clamp>",
+    "mul ft0, ft0, v0",
+    "nrm ft1.xyz, v1",
+    "dp3 ft2.x, ft1.xyz, fc0.xyz",
+    "sat ft2.x, ft2.x",
+    "add ft2.x, ft2.x, fc1.x",
+    "mul ft0.xyz, ft0.xyz, ft2.xxx",
+    "mov oc, ft0"
+  ].join("\n"));
+  var program:Program3D = context.createProgram();
+  program.upload(vertex.agalcode, fragment.agalcode);
+  context.setProgram(program);
+  // direção da luz (vem da câmera, um pouco de cima e da esquerda) e luz ambiente
+  context.setProgramConstantsFromVector(Context3DProgramType.FRAGMENT, 0, new <Number>[-0.37, 0.56, -0.74, 0]);
+  context.setProgramConstantsFromVector(Context3DProgramType.FRAGMENT, 1, new <Number>[0.25, 0, 0, 0]);
+}
+
+function createTexture():void {
+  var bitmap:BitmapData = new BitmapData(128, 128, false, 0xffffff);
+  for (var y:int = 0; y < 8; y++) {
+    for (var x:int = 0; x < 8; x++) {
+      if ((x + y) % 2 == 0) bitmap.fillRect(new Rectangle(x * 16, y * 16, 16, 16), 0xb8b8b8);
+    }
+  }
+  bitmap.fillRect(new Rectangle(0, 0, 128, 6), 0x222222);
+  bitmap.fillRect(new Rectangle(0, 122, 128, 6), 0x222222);
+  bitmap.fillRect(new Rectangle(0, 0, 6, 128), 0x222222);
+  bitmap.fillRect(new Rectangle(122, 0, 6, 128), 0x222222);
+  var texture:Texture = context.createTexture(128, 128, Context3DTextureFormat.BGRA, false);
+  texture.uploadFromBitmapData(bitmap);
+  context.setTextureAt(0, texture);
+}
+
+function onFrame(e:Event):void {
+  frames++;
+  counted++;
+  var elapsed:int = getTimer() - since;
+  if (elapsed >= 500) {
+    label.text = "FPS: " + Math.round(counted * 1000 / elapsed);
+    since += elapsed;
+    counted = 0;
+  }
+  if (!dragging) rotationYaw += 0.6;
+
+  model.identity();
+  model.appendRotation(rotationYaw, Vector3D.Y_AXIS);
+  model.appendRotation(rotationPitch, Vector3D.X_AXIS);
+
+  var mvp:Matrix3D = model.clone();
+  mvp.appendTranslation(0, 0, 6);
+  mvp.append(projection);
+
+  context.clear(0.07, 0.08, 0.13);
+  context.setProgramConstantsFromMatrix(Context3DProgramType.VERTEX, 0, mvp, true);
+  context.setProgramConstantsFromMatrix(Context3DProgramType.VERTEX, 4, model, true);
+  context.drawTriangles(indices);
+  context.present();
+}
+
+function onDown(e:MouseEvent):void {
+  dragging = true;
+  lastX = e.stageX;
+  lastY = e.stageY;
+}
+
+function onMove(e:MouseEvent):void {
+  if (!dragging) return;
+  rotationYaw -= (e.stageX - lastX) * 0.5;
+  rotationPitch -= (e.stageY - lastY) * 0.5;
+  lastX = e.stageX;
+  lastY = e.stageY;
+}
+
+function onUp(e:MouseEvent):void {
+  dragging = false;
+}

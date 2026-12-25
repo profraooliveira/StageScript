@@ -1,0 +1,14 @@
+package ui {
+  import stagescript.html.HtmlComponent;
+
+  // <sl-rating sts-class="ui.Moral">: um componente da biblioteca estendido por uma classe nossa
+  public class Moral extends HtmlComponent {
+    private static const NOMES:Array = ["sem moral", "abatido", "cansado", "firme", "animado", "imbatível"];
+
+    public function get valor():int { return get("value"); }
+
+    public function get descricao():String { return NOMES[valor]; }
+
+    public function definir(value:int):void { set("value", value); }
+  }
+}

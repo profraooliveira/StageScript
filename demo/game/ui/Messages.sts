@@ -1,0 +1,46 @@
+package game.ui {
+  import stagescript.display.Sprite;
+  import stagescript.text.TextField;
+  import stagescript.text.TextFormat;
+  import stagescript.text.TextFormatAlign;
+
+  public class Messages extends Sprite {
+    private var title:TextField;
+    private var details:TextField;
+
+    public function Messages(width:Number) {
+      title = field(36, 0x7ef7d0, 120, width);
+      details = field(24, 0xe8ecff, 185, width);
+      mouseEnabled = false;
+      mouseChildren = false;
+    }
+
+    public function show(heading:String, text:String):void {
+      title.text = heading;
+      details.text = text;
+      visible = true;
+    }
+
+    public function hide():void {
+      visible = false;
+    }
+
+    public function get heading():String {
+      return title.text;
+    }
+
+    private function field(size:int, color:uint, top:Number, width:Number):TextField {
+      var result:TextField = new TextField();
+      var format:TextFormat = new TextFormat("Arial", size, color, true);
+      format.align = TextFormatAlign.CENTER;
+      result.defaultTextFormat = format;
+      result.width = width;
+      result.height = 120;
+      result.multiline = true;
+      result.selectable = false;
+      result.y = top;
+      addChild(result);
+      return result;
+    }
+  }
+}

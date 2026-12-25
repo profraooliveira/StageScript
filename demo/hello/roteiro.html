@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StageScript — olá (roteiro)</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 24px; font-family: system-ui, sans-serif; background: #15161c; color: #eee; }
+      html-stage { border-radius: 8px; }
+      #panel { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      button { font: inherit; padding: 6px 14px; cursor: pointer; }
+    </style>
+    <link rel="stylesheet" href="../demo.css" />
+  </head>
+  <body>
+    <a class="voltar" href="../../">← Todas as demos</a>
+    <html-stage src="Roteiro.sts" width="640" height="360" style="--w: 640; --h: 360" frame-rate="60" background-color="#20232e"></html-stage>
+    <div id="panel" sts-class="ui.PainelRoteiro">
+      <button id="btnReset" type="button">Reiniciar contador</button>
+      <span id="status"></span>
+    </div>
+    <script src="../../dist/stagescript.browser.js"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+package ui {
+  import stagescript.events.Event;
+  import stagescript.events.MouseEvent;
+  import stagescript.html.HtmlSprite;
+  import stagescript.html.HtmlButton;
+
+  public class Panel extends HtmlSprite {
+    public var btnReset:HtmlButton;
+    public var status:HtmlSprite;
+
+    public function Panel() {
+      addEventListener(Event.ADDED_TO_STAGE, onAdded);
+    }
+
+    private function onAdded(e:Event):void {
+      btnReset.addEventListener(MouseEvent.CLICK, onReset);
+      status.text = "pronto";
+    }
+
+    private function onReset(e:MouseEvent):void {
+      Main.current.reset();
+      status.text = "contador reiniciado";
+    }
+  }
+}

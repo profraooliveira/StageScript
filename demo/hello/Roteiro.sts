@@ -1,0 +1,46 @@
+// O mesmo programa de Main.sts, escrito como roteiro: sem package, sem classe e sem import do runtime.
+import shapes.Ball;
+
+const COLORS:Array = [0xff5a5f, 0x00c2ff, 0x7cfc00, 0xffc400];
+
+var ball:Ball = new Ball(40);
+ball.paint(COLORS[0]);
+ball.x = 120;
+ball.y = 120;
+// o clique é do palco: a bola em movimento não pode ser o alvo sob o dedo
+ball.mouseEnabled = false;
+addChild(ball);
+
+var label:TextField = new TextField();
+label.defaultTextFormat = new TextFormat("Arial", 22, 0xffffff, true);
+label.autoSize = TextFieldAutoSize.LEFT;
+label.selectable = false;
+label.x = 20;
+label.y = 16;
+addChild(label);
+
+var clicks:int;
+showCount();
+
+addEventListener(Event.ENTER_FRAME, onFrame);
+stage.addEventListener(MouseEvent.CLICK, onClick);
+
+function reset():void {
+  clicks = 0;
+  ball.paint(COLORS[0]);
+  showCount();
+}
+
+function onFrame(e:Event):void {
+  ball.step(stage.stageWidth, stage.stageHeight);
+}
+
+function onClick(e:MouseEvent):void {
+  clicks++;
+  ball.paint(COLORS[clicks % COLORS.length]);
+  showCount();
+}
+
+function showCount():void {
+  label.text = "Cliques: " + clicks;
+}

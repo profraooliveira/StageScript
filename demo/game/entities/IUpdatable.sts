@@ -1,0 +1,7 @@
+package game.entities {
+  public interface IUpdatable {
+    /** Avança um quadro; devolve false quando a entidade saiu de cena. */
+    function update():Boolean;
+    function get points():int;
+  }
+}

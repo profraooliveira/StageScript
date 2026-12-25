@@ -1,0 +1,11 @@
+package ui {
+  import stagescript.html.HtmlComponent;
+
+  // ligada a toda tag <sl-alert> por Html.map
+  public class Aviso extends HtmlComponent {
+    public function mostrar(mensagem:String):void {
+      text = mensagem;
+      call("toast");
+    }
+  }
+}
