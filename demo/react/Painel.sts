@@ -1,0 +1,36 @@
+package {
+  import stagescript.events.Event;
+  import stagescript.html.HtmlSprite;
+  import stagescript.html.HtmlEvent;
+  import stagescript.react.ReactComponent;
+  import { Historico } from "./Historico";
+
+  public class Painel extends HtmlSprite {
+    private var lista:ReactComponent;
+    private var itens:Array = [];
+
+    public function Painel() {
+      addEventListener(Event.ADDED_TO_STAGE, entrar);
+      addEventListener(Event.REMOVED_FROM_STAGE, sair);
+    }
+
+    public function registrar(texto:String):void {
+      itens = [texto].concat(itens).slice(0, 5);
+      lista.props.itens = itens;
+    }
+
+    private function entrar(e:Event):void {
+      lista = new ReactComponent(Historico, { itens: itens });
+      lista.addEventListener("onLimpar", limpar);
+      addChild(lista);
+    }
+
+    // o que a classe criou, a classe desfaz (em StrictMode o React monta duas vezes)
+    private function sair(e:Event):void { lista.dispose(); }
+
+    private function limpar(e:HtmlEvent):void {
+      itens = [];
+      lista.props.itens = itens;
+    }
+  }
+}

@@ -1,0 +1,55 @@
+import * as __ext0 from "stagescript";
+type int = number;
+type uint = number;
+type __Fn = (...args: any[]) => any;
+type __Object = any;
+interface __Interface<T> { new (...args: any[]): T; prototype: T }
+declare namespace __Main {
+  import Moral = __ui_Moral.Moral;
+  import Aviso = __ui_Aviso.Aviso;
+  import HtmlDocument = __ext0.HtmlDocument;
+  import HtmlComponent = __ext0.HtmlComponent;
+  import HtmlText = __ext0.HtmlText;
+  export class Main extends HtmlDocument {
+      nome: HtmlComponent;
+      mood: Moral;
+      moralTexto: HtmlText;
+      abrir: HtmlComponent;
+      fechar: HtmlComponent;
+      mochila: HtmlComponent;
+      conteudo: HtmlText;
+      aviso: Aviso;
+      status: HtmlText;
+      private aberturas;
+      constructor();
+      private iniciar;
+      private ligar;
+      private nomeDoHeroi;
+      private onNome;
+      private onMoral;
+      private mostrarMoral;
+      private onAbrir;
+      private onFechar;
+      private onMochilaAberta;
+      private onMochilaFechada;
+  }
+}
+declare namespace __ui_Moral {
+  import HtmlComponent = __ext0.HtmlComponent;
+  export class Moral extends HtmlComponent {
+      private static readonly NOMES;
+      get valor(): int;
+      get descricao(): string;
+      definir(value: int): void;
+  }
+}
+declare namespace __ui_Aviso {
+  import HtmlComponent = __ext0.HtmlComponent;
+  export class Aviso extends HtmlComponent {
+      mostrar(mensagem: string): void;
+  }
+}
+export import Main = __Main.Main;
+export import Moral = __ui_Moral.Moral;
+export import Aviso = __ui_Aviso.Aviso;
+export default Main;

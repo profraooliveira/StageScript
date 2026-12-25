@@ -1,0 +1,28 @@
+package game.entities {
+  import stagescript.display.Sprite;
+
+  public class Entity extends Sprite implements IUpdatable {
+    public static const FLOOR:Number = 430;
+    // mesmo nome dos privados das subclasses, de propósito: cada classe tem o seu
+    private var speed:Number;
+    private var age:int;
+
+    public function Entity(speed:Number) {
+      this.speed = speed;
+    }
+
+    public function update():Boolean {
+      age++;
+      y += speed;
+      return y < FLOOR;
+    }
+
+    public function get points():int {
+      return 0;
+    }
+
+    public function get frames():int {
+      return age;
+    }
+  }
+}

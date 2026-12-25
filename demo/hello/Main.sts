@@ -1,0 +1,63 @@
+package {
+  import stagescript.display.Sprite;
+  import stagescript.events.Event;
+  import stagescript.events.MouseEvent;
+  import stagescript.text.TextField;
+  import stagescript.text.TextFieldAutoSize;
+  import stagescript.text.TextFormat;
+  import shapes.Ball;
+
+  public class Main extends Sprite {
+    public static var current:Main;
+    private static const COLORS:Array = [0xff5a5f, 0x00c2ff, 0x7cfc00, 0xffc400];
+
+    private var ball:Ball;
+    private var label:TextField;
+    private var clicks:int;
+
+    public function Main() {
+      current = this;
+      ball = new Ball(40);
+      ball.paint(COLORS[0]);
+      ball.x = 120;
+      ball.y = 120;
+      // o clique é do palco: a bola em movimento não pode ser o alvo sob o dedo
+      ball.mouseEnabled = false;
+      addChild(ball);
+
+      label = new TextField();
+      label.defaultTextFormat = new TextFormat("Arial", 22, 0xffffff, true);
+      label.autoSize = TextFieldAutoSize.LEFT;
+      label.selectable = false;
+      label.x = 20;
+      label.y = 16;
+      addChild(label);
+      showCount();
+
+      addEventListener(Event.ENTER_FRAME, onFrame);
+      stage.addEventListener(MouseEvent.CLICK, onClick);
+    }
+
+    public function get count():int { return clicks; }
+
+    public function reset():void {
+      clicks = 0;
+      ball.paint(COLORS[0]);
+      showCount();
+    }
+
+    private function onFrame(e:Event):void {
+      ball.step(stage.stageWidth, stage.stageHeight);
+    }
+
+    private function onClick(e:MouseEvent):void {
+      clicks++;
+      ball.paint(COLORS[clicks % COLORS.length]);
+      showCount();
+    }
+
+    private function showCount():void {
+      label.text = "Cliques: " + clicks;
+    }
+  }
+}

@@ -1,0 +1,32 @@
+import * as __ext0 from "stagescript";
+type int = number;
+type uint = number;
+type __Fn = (...args: any[]) => any;
+type __Object = any;
+interface __Interface<T> { new (...args: any[]): T; prototype: T }
+declare namespace __Main {
+  import Sprite = __ext0.Sprite;
+  export class Main extends Sprite {
+      static current: Main;
+      private static readonly CLICK_COLORS;
+      private view;
+      private orbit;
+      /** tudo o que sobe e desce com a suspensão */
+      private body;
+      private painted;
+      private label;
+      private height3d;
+      private clicks;
+      constructor();
+      paint(color: uint): void;
+      toggleMetallic(): void;
+      suspension(step: number): void;
+      private add;
+      private addPaint;
+      private buildCar;
+      private addWheel;
+      private onPart;
+  }
+}
+export import Main = __Main.Main;
+export default Main;

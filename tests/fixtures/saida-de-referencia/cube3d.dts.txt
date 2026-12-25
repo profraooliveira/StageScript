@@ -1,0 +1,40 @@
+import * as __ext0 from "stagescript";
+type int = number;
+type uint = number;
+type __Fn = (...args: any[]) => any;
+type __Object = any;
+interface __Interface<T> { new (...args: any[]): T; prototype: T }
+declare namespace __Main {
+  import BitmapData = __ext0.BitmapData;
+  import Sprite = __ext0.Sprite;
+  import TextField = __ext0.TextField;
+  /** Cubo com faces coloridas, textura gerada por BitmapData e luz difusa. */
+  export class Main extends Sprite {
+      rotationYaw: number;
+      rotationPitch: number;
+      frames: int;
+      label: TextField;
+      private context;
+      private indices;
+      private model;
+      private projection;
+      private dragging;
+      private lastX;
+      private lastY;
+      private since;
+      private counted;
+      constructor();
+      private onError;
+      private onContext;
+      /** 24 vértices: posição (3), cor (3), normal (3), uv (2). */
+      private createCube;
+      private createProgram;
+      private createTexture;
+      private onFrame;
+      private onDown;
+      private onMove;
+      private onUp;
+  }
+}
+export import Main = __Main.Main;
+export default Main;

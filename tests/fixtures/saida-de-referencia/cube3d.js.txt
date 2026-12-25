@@ -1,0 +1,198 @@
+import { __field, __bm, __values, __vector, BitmapData, Sprite, Context3DProgramType, Context3DTextureFormat, Context3DTriangleFace, Context3DVertexBufferFormat, ErrorEvent, Event, MouseEvent, Matrix3D, Rectangle, Vector3D, TextField, TextFormat, getTimer, AGALMiniAssembler, PerspectiveMatrix3D, __registerClass } from "stagescript";
+const __m = {};
+// Main.sts
+(() => {
+/** Cubo com faces coloridas, textura gerada por BitmapData e luz difusa. */
+class Main extends Sprite {
+    constructor() {
+        var stage3D = null;
+        super();
+        __field(this, "rotationYaw", 35);
+        __field(this, "rotationPitch", 25);
+        __field(this, "frames", 0);
+        __field(this, "label", null);
+        __field(this, "context", null);
+        __field(this, "indices", null);
+        __field(this, "model", new Matrix3D());
+        __field(this, "projection", new PerspectiveMatrix3D());
+        __field(this, "dragging", false);
+        __field(this, "lastX", NaN);
+        __field(this, "lastY", NaN);
+        __field(this, "since", 0);
+        __field(this, "counted", 0);
+        // área transparente que recebe o mouse no palco 2D (o 3D fica atrás)
+        this.graphics.beginFill(0, 0);
+        this.graphics.drawRect(0, 0, this.stage.stageWidth, this.stage.stageHeight);
+        this.graphics.endFill();
+        this.label = new TextField();
+        this.label.defaultTextFormat = new TextFormat("Arial", 24, 0xffffff, true);
+        this.label.width = 320;
+        this.label.height = 36;
+        this.label.x = 14;
+        this.label.y = 10;
+        this.label.selectable = false;
+        this.label.text = "iniciando...";
+        this.addChild(this.label);
+        this.stage.addEventListener(MouseEvent.MOUSE_DOWN, __bm(this, "onDown"));
+        this.stage.addEventListener(MouseEvent.MOUSE_MOVE, __bm(this, "onMove"));
+        this.stage.addEventListener(MouseEvent.MOUSE_UP, __bm(this, "onUp"));
+        var stage3D = this.stage.stage3Ds[0];
+        stage3D.addEventListener(Event.CONTEXT3D_CREATE, __bm(this, "onContext"));
+        stage3D.addEventListener(ErrorEvent.ERROR, __bm(this, "onError"));
+        stage3D.requestContext3D();
+    }
+    onError(e) {
+        this.label.text = e.text;
+    }
+    onContext(e) {
+        this.context = this.stage.stage3Ds[0].context3D;
+        this.context.configureBackBuffer(this.stage.stageWidth, this.stage.stageHeight, 2, true);
+        this.context.setCulling(Context3DTriangleFace.NONE); // a profundidade já esconde as faces de trás
+        this.createCube();
+        this.createProgram();
+        this.createTexture();
+        this.projection.perspectiveFieldOfViewLH(45 * Math.PI / 180, this.stage.stageWidth / this.stage.stageHeight, 0.1, 100);
+        this.since = ((getTimer()) | 0);
+        this.addEventListener(Event.ENTER_FRAME, __bm(this, "onFrame"));
+    }
+    /** 24 vértices: posição (3), cor (3), normal (3), uv (2). */
+    createCube() {
+        var faces = null, corners = null, vertices = null, order = null, f = 0, normal = null, right = null, up = null, color = 0, corner = null, axis = 0, base = 0, buffer = null;
+        var faces = [
+            [[0, 0, -1], [1, 0, 0], [0, 1, 0], 0xe5484d],
+            [[0, 0, 1], [-1, 0, 0], [0, 1, 0], 0x30a46c],
+            [[-1, 0, 0], [0, 0, -1], [0, 1, 0], 0x3e63dd],
+            [[1, 0, 0], [0, 0, 1], [0, 1, 0], 0xf5d90a],
+            [[0, 1, 0], [1, 0, 0], [0, 0, 1], 0xd6409f],
+            [[0, -1, 0], [1, 0, 0], [0, 0, -1], 0x00a2c7]
+        ];
+        var corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+        var vertices = __vector(0);
+        var order = __vector(0);
+        for (var f = ((0) | 0); f < faces.length; (f = ((f + 1) | 0))) {
+            var normal = faces[f][0];
+            var right = faces[f][1];
+            var up = faces[f][2];
+            var color = ((faces[f][3]) >>> 0);
+            for (var corner of __values(corners)) {
+                for (var axis = ((0) | 0); axis < 3; (axis = ((axis + 1) | 0))) {
+                    vertices.push(normal[axis] + right[axis] * corner[0] + up[axis] * corner[1]);
+                }
+                vertices.push((color >> 16 & 255) / 255, (color >> 8 & 255) / 255, (color & 255) / 255);
+                vertices.push(normal[0], normal[1], normal[2]);
+                vertices.push((corner[0] + 1) / 2, (1 - corner[1]) / 2);
+            }
+            var base = ((f * 4) >>> 0);
+            order.push(((base) >>> 0), ((base + 1) >>> 0), ((base + 2) >>> 0), ((base) >>> 0), ((base + 2) >>> 0), ((base + 3) >>> 0));
+        }
+        var buffer = this.context.createVertexBuffer(24, 11);
+        buffer.uploadFromVector(vertices, 0, 24);
+        this.indices = this.context.createIndexBuffer(order.length);
+        this.indices.uploadFromVector(order, 0, order.length);
+        this.context.setVertexBufferAt(0, buffer, 0, Context3DVertexBufferFormat.FLOAT_3);
+        this.context.setVertexBufferAt(1, buffer, 3, Context3DVertexBufferFormat.FLOAT_3);
+        this.context.setVertexBufferAt(2, buffer, 6, Context3DVertexBufferFormat.FLOAT_3);
+        this.context.setVertexBufferAt(3, buffer, 9, Context3DVertexBufferFormat.FLOAT_2);
+    }
+    createProgram() {
+        var vertex = null, fragment = null, program = null;
+        var vertex = new AGALMiniAssembler();
+        vertex.assemble(Context3DProgramType.VERTEX, [
+            "m44 op, va0, vc0",
+            "m33 vt0.xyz, va2, vc4",
+            "mov vt0.w, va2.w",
+            "mov v0, va1",
+            "mov v1, vt0",
+            "mov v2, va3"
+        ].join("\n"));
+        var fragment = new AGALMiniAssembler();
+        fragment.assemble(Context3DProgramType.FRAGMENT, [
+            "tex ft0, v2, fs0 <2d,linear,nomip,clamp>",
+            "mul ft0, ft0, v0",
+            "nrm ft1.xyz, v1",
+            "dp3 ft2.x, ft1.xyz, fc0.xyz",
+            "sat ft2.x, ft2.x",
+            "add ft2.x, ft2.x, fc1.x",
+            "mul ft0.xyz, ft0.xyz, ft2.xxx",
+            "mov oc, ft0"
+        ].join("\n"));
+        var program = this.context.createProgram();
+        program.upload(vertex.agalcode, fragment.agalcode);
+        this.context.setProgram(program);
+        // direção da luz (vem da câmera, um pouco de cima e da esquerda) e luz ambiente
+        this.context.setProgramConstantsFromVector(Context3DProgramType.FRAGMENT, 0, [-0.37, 0.56, -0.74, 0]);
+        this.context.setProgramConstantsFromVector(Context3DProgramType.FRAGMENT, 1, [0.25, 0, 0, 0]);
+    }
+    createTexture() {
+        var bitmap = null, y = 0, x = 0, texture = null;
+        var bitmap = new BitmapData(128, 128, false, 0xffffff);
+        for (var y = ((0) | 0); y < 8; (y = ((y + 1) | 0))) {
+            for (var x = ((0) | 0); x < 8; (x = ((x + 1) | 0))) {
+                if ((x + y) % 2 == 0)
+                    bitmap.fillRect(new Rectangle(x * 16, y * 16, 16, 16), 0xb8b8b8);
+            }
+        }
+        bitmap.fillRect(new Rectangle(0, 0, 128, 6), 0x222222);
+        bitmap.fillRect(new Rectangle(0, 122, 128, 6), 0x222222);
+        bitmap.fillRect(new Rectangle(0, 0, 6, 128), 0x222222);
+        bitmap.fillRect(new Rectangle(122, 0, 6, 128), 0x222222);
+        var texture = this.context.createTexture(128, 128, Context3DTextureFormat.BGRA, false);
+        texture.uploadFromBitmapData(bitmap);
+        this.context.setTextureAt(0, texture);
+    }
+    onFrame(e) {
+        var elapsed = 0, mvp = null;
+        (this.frames = ((this.frames + 1) | 0));
+        (this.counted = ((this.counted + 1) | 0));
+        var elapsed = ((getTimer() - this.since) | 0);
+        if (elapsed >= 500) {
+            this.label.text = "FPS: " + Math.round(this.counted * 1000 / elapsed);
+            (this.since = ((this.since + (elapsed)) | 0));
+            this.counted = ((0) | 0);
+        }
+        if (!this.dragging)
+            this.rotationYaw += 0.6;
+        this.model.identity();
+        this.model.appendRotation(this.rotationYaw, Vector3D.Y_AXIS);
+        this.model.appendRotation(this.rotationPitch, Vector3D.X_AXIS);
+        var mvp = this.model.clone();
+        mvp.appendTranslation(0, 0, 6);
+        mvp.append(this.projection);
+        this.context.clear(0.07, 0.08, 0.13);
+        this.context.setProgramConstantsFromMatrix(Context3DProgramType.VERTEX, 0, mvp, true);
+        this.context.setProgramConstantsFromMatrix(Context3DProgramType.VERTEX, 4, this.model, true);
+        this.context.drawTriangles(this.indices);
+        this.context.present();
+    }
+    onDown(e) {
+        this.dragging = true;
+        this.lastX = e.stageX;
+        this.lastY = e.stageY;
+    }
+    onMove(e) {
+        if (!this.dragging)
+            return;
+        this.rotationYaw -= (e.stageX - this.lastX) * 0.5;
+        this.rotationPitch -= (e.stageY - this.lastY) * 0.5;
+        this.lastX = e.stageX;
+        this.lastY = e.stageY;
+    }
+    onUp(e) {
+        this.dragging = false;
+    }
+}
+Main.prototype.rotationYaw = 35;
+Main.prototype.rotationPitch = 25;
+Main.prototype.frames = 0;
+Main.prototype.label = null;
+Main.prototype.context = null;
+Main.prototype.indices = null;
+Main.prototype.dragging = false;
+Main.prototype.lastX = NaN;
+Main.prototype.lastY = NaN;
+Main.prototype.since = 0;
+Main.prototype.counted = 0;
+__m["Main"] = Main;
+__registerClass("Main", Main);
+})();
+export default __m["Main"];

@@ -1,0 +1,213 @@
+package game {
+  import stagescript.display.Sprite;
+  import stagescript.events.Event;
+  import stagescript.events.KeyboardEvent;
+  import stagescript.events.MouseEvent;
+  import stagescript.events.TimerEvent;
+  import stagescript.net.SharedObject;
+  import stagescript.ui.Keyboard;
+  import stagescript.utils.Dictionary;
+  import stagescript.utils.Timer;
+  import game.entities.Crystal;
+  import game.entities.Debris;
+  import game.entities.Entity;
+  import game.entities.Explosion;
+  import game.entities.Ship;
+  import game.ui.Messages;
+
+  /** Coleta Lunar: pegue os cristais que caem e desvie dos detritos. */
+  public class Main extends Sprite {
+    public static var current:Main;
+    private static const SHIP_Y:Number = 360;
+
+    public var state:String = "title";
+    public var score:int;
+    public var lives:int = 3;
+    public var record:int;
+    public var level:int = 1;
+    public var ship:Ship;
+    public var entities:Vector.<Entity> = new Vector.<Entity>();
+
+    private var kinds:Dictionary = new Dictionary(true);
+    private var keys:Dictionary = new Dictionary();
+    private var messages:Messages;
+    private var spawner:Timer;
+    private var difficulty:Timer;
+    private var saved:SharedObject;
+    private var targetX:Number = 320;
+
+    public function Main() {
+      current = this;
+      saved = SharedObject.getLocal("coletaLunar");
+      record = int(saved.data.record);
+      drawMoon();
+
+      ship = new Ship();
+      ship.x = targetX;
+      ship.y = SHIP_Y;
+      addChild(ship);
+
+      messages = new Messages(stage.stageWidth);
+      addChild(messages);
+      messages.show("COLETA LUNAR", (touch ? "Toque" : "Clique ou Enter") + " para jogar");
+
+      spawner = new Timer(650);
+      spawner.addEventListener(TimerEvent.TIMER, onSpawn);
+      difficulty = new Timer(8000);
+      difficulty.addEventListener(TimerEvent.TIMER, onHarder);
+
+      addEventListener(Event.ENTER_FRAME, onFrame);
+      stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyDown);
+      stage.addEventListener(KeyboardEvent.KEY_UP, onKeyUp);
+      stage.addEventListener(MouseEvent.MOUSE_MOVE, onMouseMove);
+      stage.addEventListener(MouseEvent.CLICK, onClick);
+    }
+
+    public function start():void {
+      for each (var old:Entity in entities) {
+        removeChild(old);
+      }
+      entities.length = 0;
+      score = 0;
+      lives = 3;
+      level = 1;
+      spawner.delay = 650;
+      resume();
+      messages.hide();
+      changed();
+    }
+
+    public function togglePause():void {
+      if (state == "playing") {
+        state = "paused";
+        spawner.stop();
+        difficulty.stop();
+        messages.show("PAUSA", (touch ? "Toque" : "Clique ou P") + " para continuar");
+      } else if (state == "paused") {
+        resume();
+        messages.hide();
+      }
+    }
+
+    public function get title():String {
+      return messages.visible ? messages.heading : "";
+    }
+
+    private function resume():void {
+      state = "playing";
+      spawner.start();
+      difficulty.start();
+    }
+
+    private function onSpawn(e:TimerEvent):void {
+      var speed:Number = 2 + level * 0.5 + Math.random();
+      var bad:Boolean = Math.random() < Math.min(0.65, 0.35 + level * 0.05);
+      var entity:Entity = bad ? new Debris(speed) : new Crystal(speed);
+      kinds[entity] = bad ? "debris" : "crystal";
+      entity.x = 30 + Math.random() * (stage.stageWidth - 60);
+      entity.y = -20;
+      entities.push(entity);
+      addChildAt(entity, getChildIndex(ship));
+    }
+
+    private function onHarder(e:TimerEvent):void {
+      level++;
+      spawner.delay = Math.max(250, spawner.delay - 70);
+    }
+
+    private function onFrame(e:Event):void {
+      if (state != "playing") return;
+      if (keys[Keyboard.LEFT] || keys[Keyboard.A]) targetX -= 8;
+      if (keys[Keyboard.RIGHT] || keys[Keyboard.D]) targetX += 8;
+      targetX = Math.max(20, Math.min(stage.stageWidth - 20, targetX));
+      var dx:Number = targetX - ship.x;
+      ship.x += dx * 0.3;
+      ship.thrust(Math.abs(dx) > 3);
+
+      for (var i:int = entities.length - 1; i >= 0; i--) {
+        var entity:Entity = entities[i];
+        var alive:Boolean = entity.update();
+        if (entity.hitTestObject(ship)) {
+          collide(entity);
+          alive = false;
+        }
+        if (!alive) {
+          removeChild(entity);
+          entities.splice(i, 1);
+          delete kinds[entity];
+        }
+        if (state != "playing") return;
+      }
+    }
+
+    private function collide(entity:Entity):void {
+      var good:Boolean = kinds[entity] == "crystal";
+      var boom:Explosion = new Explosion(good ? 0x7ef7d0 : 0xff7a4a);
+      boom.x = entity.x;
+      boom.y = entity.y;
+      addChild(boom);
+      if (good) score += entity.points;
+      else lives--;
+      changed();
+      if (lives <= 0) gameOver();
+    }
+
+    private function gameOver():void {
+      state = "over";
+      spawner.stop();
+      difficulty.stop();
+      var best:Boolean = score > record;
+      if (best) {
+        record = score;
+        saved.data.record = record;
+        saved.flush();
+      }
+      messages.show("FIM DE JOGO", "Pontos: " + score + (best ? "  ·  novo recorde!" : "") + "\n" + (touch ? "Toque" : "Clique ou Enter") + " para jogar de novo");
+      addChild(messages);
+      changed();
+    }
+
+    private function changed():void {
+      dispatchEvent(new Event(Event.CHANGE));
+    }
+
+    private function onKeyDown(e:KeyboardEvent):void {
+      keys[e.keyCode] = true;
+      if (e.keyCode == Keyboard.P) togglePause();
+      else if ((e.keyCode == Keyboard.ENTER || e.keyCode == Keyboard.SPACE) && (state == "title" || state == "over")) start();
+    }
+
+    private function onKeyUp(e:KeyboardEvent):void {
+      delete keys[e.keyCode];
+    }
+
+    private function onMouseMove(e:MouseEvent):void {
+      targetX = e.stageX;
+    }
+
+    private function onClick(e:MouseEvent):void {
+      if (state == "title" || state == "over") start();
+      else if (state == "paused") togglePause();
+    }
+
+    /** em tela de toque as instruções não falam em mouse nem teclado */
+    private function get touch():Boolean {
+      return window.matchMedia("(pointer: coarse)").matches;
+    }
+
+    private function drawMoon():void {
+      graphics.beginFill(0xffffff, 0.7);
+      for (var i:int = 0; i < 70; i++) {
+        graphics.drawCircle(Math.random() * 640, Math.random() * 320, Math.random() * 1.4);
+      }
+      graphics.endFill();
+      graphics.beginFill(0x3a3f5c);
+      graphics.drawEllipse(-120, 372, 880, 140);
+      graphics.endFill();
+      graphics.beginFill(0x2c3049);
+      graphics.drawEllipse(90, 385, 90, 18);
+      graphics.drawEllipse(430, 392, 130, 22);
+      graphics.endFill();
+    }
+  }
+}

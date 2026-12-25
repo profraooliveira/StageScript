@@ -1,0 +1,125 @@
+{
+  "name": "stagescript",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Linguagem com sintaxe no estilo ActionScript 3 para páginas HTML: arquivos .sts compilados para JavaScript, com palco 2D, 3D e o DOM como classes",
+  "license": "MIT",
+  "author": "profraooliveira",
+  "homepage": "https://github.com/profraooliveira/StageScript#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/profraooliveira/StageScript.git"
+  },
+  "bugs": {
+    "url": "https://github.com/profraooliveira/StageScript/issues"
+  },
+  "keywords": [
+    "actionscript",
+    "actionscript3",
+    "compiler",
+    "typescript",
+    "html",
+    "canvas",
+    "webgl",
+    "game-development"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "main": "./dist/stagescript.js",
+  "types": "./dist/types/index.d.ts",
+  "bin": {
+    "stsc": "./bin/stsc.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/stagescript.js"
+    },
+    "./react": {
+      "types": "./dist/types/react/index.d.ts",
+      "import": "./dist/stagescript.react.js"
+    },
+    "./signalr": {
+      "types": "./dist/types/signalr/index.d.ts",
+      "import": "./dist/stagescript.signalr.js"
+    },
+    "./signalr-iife": "./dist/stagescript.signalr.iife.js",
+    "./compiler": {
+      "types": "./dist/types/compiler/index.d.ts",
+      "import": "./dist/node/compiler.js"
+    },
+    "./vite": {
+      "types": "./dist/types/vite-plugin.d.ts",
+      "import": "./dist/node/vite-plugin.js"
+    },
+    "./sts": {
+      "types": "./dist/types/sts-modules.d.ts"
+    },
+    "./types.json": "./dist/stagescript-types.json",
+    "./iife": "./dist/stagescript.iife.js",
+    "./package.json": "./package.json",
+    "./browser": "./dist/stagescript.browser.js",
+    "./browser-compiler": "./dist/stagescript.compiler.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "server": "node scripts/serve.mjs",
+    "build": "vite build && vite build -c vite.react.config.ts && vite build -c vite.signalr.config.ts && npm run build:browser && vite build -c vite.node.config.ts && npm run build:types",
+    "build:types": "node scripts/gen-types.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage --maxWorkers=50%",
+    "check": "npm run typecheck && npm run coverage",
+    "pages": "node scripts/build-pages.mjs",
+    "build:browser": "vite build -c vite.browser.config.ts && vite build -c vite.browser.config.ts --mode compiler"
+  },
+  "dependencies": {
+    "typescript": "^6.0.3"
+  },
+  "peerDependencies": {
+    "@microsoft/signalr": ">=8",
+    "lottie-web": ">=5.10",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "vite": ">=6"
+  },
+  "peerDependenciesMeta": {
+    "@microsoft/signalr": {
+      "optional": true
+    },
+    "lottie-web": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@microsoft/signalr": "^11.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "lottie-web": "^5.13.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.4"
+  }
+}

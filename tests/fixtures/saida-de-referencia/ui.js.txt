@@ -1,0 +1,110 @@
+import { __field, __bm, MouseEvent, Event, Html, HtmlDocument, __registerClass, HtmlComponent } from "stagescript";
+import { upperFirst } from "lodash";
+const __m = {};
+// Main.sts
+(() => {
+class Main extends HtmlDocument {
+    constructor() {
+        super();
+        __field(this, "nome", null);
+        __field(this, "mood", null);
+        __field(this, "moralTexto", null);
+        __field(this, "abrir", null);
+        __field(this, "fechar", null);
+        __field(this, "mochila", null);
+        __field(this, "conteudo", null);
+        __field(this, "aviso", null);
+        __field(this, "status", null);
+        __field(this, "aberturas", 0);
+        // toda tag <sl-alert> passa a ser um `Aviso` (antes de as instâncias nomeadas serem ligadas)
+        Html.map("sl-alert", __m["ui/Aviso"]);
+        this.addEventListener(Event.ADDED_TO_STAGE, __bm(this, "iniciar"));
+    }
+    iniciar(e) {
+        // espera a biblioteca definir os custom elements antes de chamar métodos deles
+        Promise.all([this.nome.ready, this.mood.ready, this.abrir.ready, this.fechar.ready, this.mochila.ready, this.aviso.ready]).then(__bm(this, "ligar"));
+    }
+    ligar() {
+        this.abrir.addEventListener(MouseEvent.CLICK, __bm(this, "onAbrir"));
+        this.fechar.addEventListener(MouseEvent.CLICK, __bm(this, "onFechar"));
+        this.nome.addEventListener("sl-input", __bm(this, "onNome")); // evento próprio da biblioteca
+        this.mood.addEventListener("sl-change", __bm(this, "onMoral"));
+        this.mochila.addEventListener("sl-after-show", __bm(this, "onMochilaAberta"));
+        this.mochila.addEventListener("sl-after-hide", __bm(this, "onMochilaFechada"));
+        this.mood.definir(3);
+        this.mostrarMoral();
+        this.status.text = "pronto";
+    }
+    nomeDoHeroi() {
+        var digitado = null;
+        var digitado = this.nome.get("value"); // lê propriedade do componente
+        return upperFirst(digitado || "herói sem nome"); // função do lodash
+    }
+    onNome(e) {
+        this.mochila.set("label", "Mochila de " + this.nomeDoHeroi()); // escreve propriedade
+        this.status.text = "nome: " + this.nomeDoHeroi();
+    }
+    onMoral(e) {
+        this.mostrarMoral();
+    }
+    mostrarMoral() {
+        this.moralTexto.text = this.mood.descricao;
+    }
+    onAbrir(e) {
+        this.conteudo.text = this.nomeDoHeroi() + " leva " + this.mood.valor + " poções.";
+        this.mochila.call("show"); // método da biblioteca
+    }
+    onFechar(e) {
+        this.mochila.call("hide");
+    }
+    onMochilaAberta(e) {
+        if (e.target != this.mochila)
+            return;
+        (this.aberturas = ((this.aberturas + 1) | 0));
+        this.status.text = "mochila aberta (" + this.aberturas + "x)";
+    }
+    onMochilaFechada(e) {
+        if (e.target != this.mochila)
+            return;
+        this.status.text = "mochila fechada";
+        this.aviso.mostrar(this.nomeDoHeroi() + " fechou a mochila.");
+    }
+}
+Main.prototype.nome = null;
+Main.prototype.mood = null;
+Main.prototype.moralTexto = null;
+Main.prototype.abrir = null;
+Main.prototype.fechar = null;
+Main.prototype.mochila = null;
+Main.prototype.conteudo = null;
+Main.prototype.aviso = null;
+Main.prototype.status = null;
+Main.prototype.aberturas = 0;
+__m["Main"] = Main;
+__registerClass("Main", Main);
+})();
+// ui/Moral.sts
+(() => {
+// <sl-rating sts-class="ui.Moral">: um componente da biblioteca estendido por uma classe nossa
+class Moral extends HtmlComponent {
+    static NOMES = ["sem moral", "abatido", "cansado", "firme", "animado", "imbatível"];
+    get valor() { return ((this.get("value")) | 0); }
+    get descricao() { return Moral.NOMES[this.valor]; }
+    definir(value) { value = ((value) | 0); this.set("value", value); }
+}
+__m["ui/Moral"] = Moral;
+__registerClass("ui.Moral", Moral);
+})();
+// ui/Aviso.sts
+(() => {
+// ligada a toda tag <sl-alert> por Html.map
+class Aviso extends HtmlComponent {
+    mostrar(mensagem) {
+        this.text = mensagem;
+        this.call("toast");
+    }
+}
+__m["ui/Aviso"] = Aviso;
+__registerClass("ui.Aviso", Aviso);
+})();
+export default __m["Main"];

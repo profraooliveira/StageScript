@@ -1,0 +1,17 @@
+package {
+  import stagescript.react.Component;
+
+  public class Contador extends Component {
+    public var passo:int = 1;
+    private var total:int;
+
+    private function somar():void { total += passo; }
+
+    override public function render():* {
+      return <p>
+        <button id="somar" onClick={somar}>Somar {passo}</button>
+        Total: <output id="total">{total}</output>
+      </p>;
+    }
+  }
+}

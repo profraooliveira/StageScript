@@ -1,0 +1,131 @@
+import * as __ext0 from "stagescript";
+type int = number;
+type uint = number;
+type __Fn = (...args: any[]) => any;
+type __Object = any;
+interface __Interface<T> { new (...args: any[]): T; prototype: T }
+declare namespace __game_Main {
+  import Entity = __game_entities_Entity.Entity;
+  import Ship = __game_entities_Ship.Ship;
+  import Sprite = __ext0.Sprite;
+  /** Coleta Lunar: pegue os cristais que caem e desvie dos detritos. */
+  export class Main extends Sprite {
+      static current: Main;
+      private static readonly SHIP_Y;
+      state: string;
+      score: int;
+      lives: int;
+      record: int;
+      level: int;
+      ship: Ship;
+      entities: Entity[];
+      private kinds;
+      private keys;
+      private messages;
+      private spawner;
+      private difficulty;
+      private saved;
+      private targetX;
+      constructor();
+      start(): void;
+      togglePause(): void;
+      get title(): string;
+      private resume;
+      private onSpawn;
+      private onHarder;
+      private onFrame;
+      private collide;
+      private gameOver;
+      private changed;
+      private onKeyDown;
+      private onKeyUp;
+      private onMouseMove;
+      private onClick;
+      /** em tela de toque as instruções não falam em mouse nem teclado */
+      private get touch();
+      private drawMoon;
+  }
+}
+declare namespace __game_entities_Crystal {
+  import Entity = __game_entities_Entity.Entity;
+  export class Crystal extends Entity {
+      private speed$p$game$entities$Crystal;
+      constructor(fallSpeed: number);
+      update(): boolean;
+      get points(): int;
+  }
+}
+declare namespace __game_entities_Debris {
+  import Entity = __game_entities_Entity.Entity;
+  export class Debris extends Entity {
+      private speed$p$game$entities$Debris;
+      constructor(fallSpeed: number);
+      update(): boolean;
+  }
+}
+declare namespace __game_entities_Entity {
+  import IUpdatable = __game_entities_IUpdatable.IUpdatable;
+  import Sprite = __ext0.Sprite;
+  export class Entity extends Sprite implements IUpdatable {
+      static readonly FLOOR: number;
+      private speed;
+      private age;
+      constructor(speed: number);
+      update(): boolean;
+      get points(): int;
+      get frames(): int;
+  }
+}
+declare namespace __game_entities_Explosion {
+  import MovieClip = __ext0.MovieClip;
+  export class Explosion extends MovieClip {
+      private static defined;
+      constructor(color: uint);
+      private finish;
+      private static tint;
+      private static define;
+      private static ring;
+  }
+}
+declare namespace __game_entities_Ship {
+  import MovieClip = __ext0.MovieClip;
+  /** Nave: quadros 1-2 ("idle") e 3-6 ("thrust"), desenhados por código. */
+  export class Ship extends MovieClip {
+      private static defined;
+      constructor();
+      thrust(on: boolean): void;
+      private loopIdle;
+      private loopThrust;
+      private static define;
+      private static drawer;
+  }
+}
+declare namespace __game_ui_Messages {
+  import Sprite = __ext0.Sprite;
+  export class Messages extends Sprite {
+      private title;
+      private details;
+      constructor(width: number);
+      show(heading: string, text: string): void;
+      hide(): void;
+      get heading(): string;
+      private field;
+  }
+}
+declare namespace __game_entities_IUpdatable {
+  export interface IUpdatable {
+      /** Avança um quadro; devolve false quando a entidade saiu de cena. */
+      update(): boolean;
+      get points(): int;
+  }
+  export var IUpdatable: __Interface<IUpdatable>;
+}
+export import Main = __game_Main.Main;
+export import Crystal = __game_entities_Crystal.Crystal;
+export import Debris = __game_entities_Debris.Debris;
+export import Entity = __game_entities_Entity.Entity;
+export import Explosion = __game_entities_Explosion.Explosion;
+export import Ship = __game_entities_Ship.Ship;
+export import Messages = __game_ui_Messages.Messages;
+export import IUpdatable = __game_entities_IUpdatable.IUpdatable;
+export default Main;

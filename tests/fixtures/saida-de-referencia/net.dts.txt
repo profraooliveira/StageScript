@@ -1,0 +1,65 @@
+import * as __ext0 from "stagescript";
+type int = number;
+type uint = number;
+type __Fn = (...args: any[]) => any;
+type __Object = any;
+interface __Interface<T> { new (...args: any[]): T; prototype: T }
+declare namespace __Main {
+  import HtmlDocument = __ext0.HtmlDocument;
+  import HtmlButton = __ext0.HtmlButton;
+  import HtmlList = __ext0.HtmlList;
+  import HtmlText = __ext0.HtmlText;
+  import HtmlInput = __ext0.HtmlInput;
+  export class Main extends HtmlDocument {
+      produtos: HtmlList;
+      comprar: HtmlButton;
+      pedido: HtmlText;
+      errar: HtmlButton;
+      erro: HtmlText;
+      estado: HtmlText;
+      texto: HtmlInput;
+      enviar: HtmlButton;
+      derrubar: HtmlButton;
+      mensagens: HtmlList;
+      private api;
+      private ws;
+      private catalogo;
+      constructor();
+      private iniciar;
+      private aoComprar;
+      private aoErrar;
+      private aoEnviar;
+      private aoDerrubar;
+      private aoMensagem;
+      private aoEstado;
+  }
+}
+declare namespace __loja_Produto {
+  export class Produto {
+      id: int;
+      nome: string;
+      preco: number;
+      rotulo(): string;
+  }
+}
+declare namespace __loja_Pedido {
+  import Produto = __loja_Produto.Produto;
+  export class Pedido {
+      id: int;
+      criadoEm: Date;
+      produtos: Produto[];
+      total(): number;
+  }
+}
+declare namespace __loja_Mensagem {
+  export class Mensagem {
+      autor: string;
+      texto: string;
+      quando: Date;
+  }
+}
+export import Main = __Main.Main;
+export import Produto = __loja_Produto.Produto;
+export import Pedido = __loja_Pedido.Pedido;
+export import Mensagem = __loja_Mensagem.Mensagem;
+export default Main;

@@ -1,0 +1,29 @@
+package shapes {
+  import stagescript.display.Sprite;
+
+  public class Ball extends Sprite {
+    private var radius:Number;
+    private var vx:Number = 4;
+    private var vy:Number = 3;
+    public var color:uint;
+
+    public function Ball(radius:Number = 30) {
+      this.radius = radius;
+    }
+
+    public function paint(value:uint):void {
+      color = value;
+      graphics.clear();
+      graphics.beginFill(value);
+      graphics.drawCircle(0, 0, radius);
+      graphics.endFill();
+    }
+
+    public function step(width:Number, height:Number):void {
+      x += vx;
+      y += vy;
+      if (x < radius || x > width - radius) vx = -vx;
+      if (y < radius || y > height - radius) vy = -vy;
+    }
+  }
+}

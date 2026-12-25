@@ -1,0 +1,24 @@
+import * as __ext0 from "stagescript";
+type int = number;
+type uint = number;
+type __Fn = (...args: any[]) => any;
+type __Object = any;
+interface __Interface<T> { new (...args: any[]): T; prototype: T }
+declare namespace __Palco {
+  import Sprite = __ext0.Sprite;
+  export class Palco extends Sprite {
+      private bola;
+      private vx;
+      private cores;
+      private cor;
+      constructor();
+      pausar(): void;
+      continuar(): void;
+      trocarCor(): void;
+      private sair;
+      private pintar;
+      private mover;
+  }
+}
+export import Palco = __Palco.Palco;
+export default Palco;

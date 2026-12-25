@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StageScript — Coleta Lunar</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 24px; font-family: system-ui, sans-serif; background: #0b0d18; color: #e8ecff; max-width: 640px; }
+      html-stage { border-radius: 8px; }
+      #hud { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-variant-numeric: tabular-nums; }
+      #hud b { color: #7ef7d0; }
+      button { font: inherit; padding: 5px 14px; cursor: pointer; margin-left: auto; }
+      button + button { margin-left: 0; }
+    </style>
+    <link rel="stylesheet" href="../demo.css" />
+  </head>
+  <body>
+    <html-stage src="Main.sts" width="640" height="400" style="--w: 640; --h: 400" frame-rate="60" background-color="#10132a"></html-stage>
+    <div id="hud" sts-class="game.ui.Hud">
+      <span>Pontos <b id="lblScore">0</b></span>
+      <span>Vidas <b id="lblLives">3</b></span>
+      <span>Recorde <b id="lblRecord">0</b></span>
+      <button id="btnStart" type="button">Jogar</button>
+      <button id="btnPause" type="button">Pausar</button>
+    </div>
+    <p>Colete os cristais e desvie dos detritos.</p>
+    <p class="mouse">Mouse ou setas movem a nave. Clique ou Enter para jogar; P pausa.</p>
+    <p class="toque">Toque no palco para jogar e arraste o dedo para mover a nave. O botão Pausar pausa.</p>
+    <script src="../../dist/stagescript.browser.js"></script>
+  </body>
+</html>

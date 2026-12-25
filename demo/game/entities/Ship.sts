@@ -1,0 +1,61 @@
+package game.entities {
+  import stagescript.display.Graphics;
+  import stagescript.display.Library;
+  import stagescript.display.MovieClip;
+
+  /** Nave: quadros 1-2 ("idle") e 3-6 ("thrust"), desenhados por código. */
+  public class Ship extends MovieClip {
+    private static var defined:Boolean = false;
+
+    public function Ship() {
+      if (!defined) define();
+      Library.attach(this, "lunar.ship");
+      addFrameScript(1, loopIdle, 5, loopThrust);
+      gotoAndPlay("idle");
+    }
+
+    public function thrust(on:Boolean):void {
+      var moving:Boolean = currentLabel == "thrust";
+      if (on != moving) gotoAndPlay(on ? "thrust" : "idle");
+    }
+
+    private function loopIdle():void {
+      gotoAndPlay("idle");
+    }
+
+    private function loopThrust():void {
+      gotoAndPlay("thrust");
+    }
+
+    private static function define():void {
+      defined = true;
+      var frames:Array = [];
+      for each (var flame:int in [0, 2, 8, 14, 10, 16]) {
+        frames.push(drawer(flame));
+      }
+      Library.define("lunar.ship", { frames: frames, labels: { idle: 1, thrust: 3 }, frameRate: 12 });
+    }
+
+    private static function drawer(flame:int):Function {
+      return function(g:Graphics):void {
+        if (flame > 0) {
+          g.beginFill(0xffa53c);
+          g.moveTo(-7, 10);
+          g.lineTo(0, 12 + flame);
+          g.lineTo(7, 10);
+          g.endFill();
+        }
+        g.beginFill(0xc9d4ff);
+        g.moveTo(0, -18);
+        g.lineTo(18, 12);
+        g.lineTo(0, 6);
+        g.lineTo(-18, 12);
+        g.lineTo(0, -18);
+        g.endFill();
+        g.beginFill(0x3b4ba8);
+        g.drawCircle(0, -3, 4);
+        g.endFill();
+      };
+    }
+  }
+}

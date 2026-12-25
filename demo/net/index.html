@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StageScript: JSON tipado, HttpClient e tempo real</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 24px; max-width: 520px; font-family: system-ui, sans-serif; background: #15161c; color: #eee; }
+      button, input { font: inherit; padding: 6px 12px; }
+      section { margin-bottom: 20px; }
+    </style>
+  </head>
+  <body>
+    <section>
+      <h2>HTTP</h2>
+      <ul id="produtos"></ul>
+      <button id="comprar" type="button">Fazer pedido</button>
+      <span id="pedido"></span>
+      <p>
+        <button id="errar" type="button">Pedir algo que não existe</button>
+        <span id="erro"></span>
+      </p>
+    </section>
+    <section>
+      <h2>Tempo real</h2>
+      <p id="estado">conectando</p>
+      <input id="texto" placeholder="mensagem" autocomplete="off" />
+      <button id="enviar" type="button">Enviar</button>
+      <button id="derrubar" type="button">Derrubar a conexão</button>
+      <ul id="mensagens"></ul>
+    </section>
+    <script type="text/stagescript" src="Main.sts" data-target="page"></script>
+    <script src="../../dist/stagescript.browser.js"></script>
+  </body>
+</html>

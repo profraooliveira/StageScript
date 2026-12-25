@@ -1,0 +1,5 @@
+package game.enemies {
+  public interface IHostile {
+    function attack():int;
+  }
+}

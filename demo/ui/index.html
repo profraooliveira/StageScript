@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StageScript — biblioteca de UI (Shoelace)</title>
+    <link rel="icon" href="data:," />
+    <!-- a biblioteca de UI: web components já prontos, carregados por CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/themes/dark.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@2.20.1/cdn/shoelace-autoloader.js"></script>
+    <!-- pacote JS que o .sts importa como `lodash` -->
+    <script type="importmap">
+      { "imports": { "lodash": "https://cdn.jsdelivr.net/npm/lodash-es@4.17.21/+esm" } }
+    </script>
+    <style>
+      body { margin: 0; padding: 32px; font-family: system-ui, sans-serif; background: #14161b; color: #e8e8ea; }
+      main { max-width: 420px; display: grid; gap: 18px; }
+      h1 { margin: 0; font-size: 22px; }
+      #mood { font-size: 28px; }
+      .row { display: flex; gap: 12px; align-items: center; }
+      p { margin: 0; color: #a9abb4; }
+    </style>
+    <link rel="stylesheet" href="../demo.css" />
+  </head>
+  <body class="sl-theme-dark">
+    <main>
+      <h1 id="titulo">Ficha do herói</h1>
+      <sl-input id="nome" label="Nome do herói" placeholder="digite um nome" autocomplete="off"></sl-input>
+      <div class="row">
+        <sl-rating id="mood" sts-class="ui.Moral" label="Moral do herói"></sl-rating>
+        <p id="moralTexto"></p>
+      </div>
+      <div class="row">
+        <sl-button id="abrir" variant="primary">Abrir mochila</sl-button>
+        <p id="status">carregando…</p>
+      </div>
+    </main>
+
+    <sl-drawer id="mochila" label="Mochila">
+      <p id="conteudo"></p>
+      <sl-button id="fechar" slot="footer" variant="neutral">Fechar</sl-button>
+    </sl-drawer>
+
+    <sl-alert id="aviso" variant="success" duration="8000" closable></sl-alert>
+
+    <script type="text/stagescript" src="Main.sts" data-target="page"></script>
+    <script src="../../dist/stagescript.browser.js"></script>
+  </body>
+</html>

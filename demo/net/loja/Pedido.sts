@@ -1,0 +1,12 @@
+package loja {
+  public class Pedido {
+    public var id:int;
+    [Json(name="created_at")] public var criadoEm:Date;
+    public var produtos:Vector.<Produto>;
+    public function total():Number {
+      var soma:Number = 0;
+      for each (var p:Produto in produtos) soma += p.preco;
+      return soma;
+    }
+  }
+}

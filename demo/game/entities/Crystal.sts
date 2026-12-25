@@ -1,0 +1,27 @@
+package game.entities {
+  public class Crystal extends Entity {
+    private var speed:Number = 0.09; // velocidade do brilho (a da queda é privada da base)
+
+    public function Crystal(fallSpeed:Number) {
+      super(fallSpeed);
+      var shape:Vector.<Number> = new <Number>[0, -13, 9, -3, 6, 11, -6, 11, -9, -3];
+      graphics.lineStyle(2, 0xd8fff4);
+      graphics.beginFill(0x35e0c0);
+      graphics.moveTo(shape[0], shape[1]);
+      for (var i:int = 2; i < shape.length; i += 2) {
+        graphics.lineTo(shape[i], shape[i + 1]);
+      }
+      graphics.lineTo(shape[0], shape[1]);
+      graphics.endFill();
+    }
+
+    override public function update():Boolean {
+      alpha = 0.8 + 0.2 * Math.sin(frames * speed * 3);
+      return super.update();
+    }
+
+    override public function get points():int {
+      return 10;
+    }
+  }
+}

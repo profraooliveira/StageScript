@@ -1,0 +1,45 @@
+import { __field, __bm, Sprite, Event, __registerClass } from "stagescript";
+const __m = {};
+// Palco.sts
+(() => {
+class Palco extends Sprite {
+    constructor() {
+        super();
+        __field(this, "bola", new Sprite());
+        __field(this, "vx", 4);
+        __field(this, "cores", [0x2ED3B7, 0xF79009, 0xF670C7]);
+        __field(this, "cor", 0);
+        this.pintar();
+        this.bola.x = 40;
+        this.bola.y = 100;
+        this.addChild(this.bola);
+        this.continuar();
+        this.addEventListener(Event.REMOVED_FROM_STAGE, __bm(this, "sair"));
+    }
+    pausar() { this.removeEventListener(Event.ENTER_FRAME, __bm(this, "mover")); }
+    continuar() { this.addEventListener(Event.ENTER_FRAME, __bm(this, "mover")); }
+    trocarCor() {
+        this.cor = (((this.cor + 1) % this.cores.length) | 0);
+        this.pintar();
+    }
+    sair(e) { this.pausar(); }
+    pintar() {
+        this.bola.graphics.clear();
+        this.bola.graphics.beginFill(this.cores[this.cor]);
+        this.bola.graphics.drawCircle(0, 0, 24);
+        this.bola.graphics.endFill();
+    }
+    mover(e) {
+        this.bola.x += this.vx;
+        if (this.bola.x > 456 || this.bola.x < 24) {
+            this.vx = -this.vx;
+            this.dispatchEvent(new Event("quique"));
+        }
+    }
+}
+Palco.prototype.vx = 4;
+Palco.prototype.cor = 0;
+__m["Palco"] = Palco;
+__registerClass("Palco", Palco);
+})();
+export default __m["Palco"];

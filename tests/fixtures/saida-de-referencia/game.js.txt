@@ -1,0 +1,459 @@
+import { int, __field, __bm, Dictionary, __key, __values, __vector, __setLength, Sprite, Event, KeyboardEvent, MouseEvent, TimerEvent, SharedObject, Keyboard, Timer, __registerClass, __interface, __implements, Library, MovieClip, ColorTransform, TextField, TextFormat, TextFormatAlign } from "stagescript";
+const __m = {};
+// game/Main.sts
+(() => {
+/** Coleta Lunar: pegue os cristais que caem e desvie dos detritos. */
+class Main extends Sprite {
+    static current = null;
+    static SHIP_Y = 360;
+    constructor() {
+        super();
+        __field(this, "state", "title");
+        __field(this, "score", 0);
+        __field(this, "lives", ((3) | 0));
+        __field(this, "record", 0);
+        __field(this, "level", ((1) | 0));
+        __field(this, "ship", null);
+        __field(this, "entities", __vector(null));
+        __field(this, "kinds", new Dictionary(true));
+        __field(this, "keys", new Dictionary());
+        __field(this, "messages", null);
+        __field(this, "spawner", null);
+        __field(this, "difficulty", null);
+        __field(this, "saved", null);
+        __field(this, "targetX", 320);
+        Main.current = this;
+        this.saved = SharedObject.getLocal("coletaLunar");
+        this.record = ((int(this.saved.data.record)) | 0);
+        this.drawMoon();
+        this.ship = new __m["game/entities/Ship"]();
+        this.ship.x = this.targetX;
+        this.ship.y = Main.SHIP_Y;
+        this.addChild(this.ship);
+        this.messages = new __m["game/ui/Messages"](this.stage.stageWidth);
+        this.addChild(this.messages);
+        this.messages.show("COLETA LUNAR", (this.touch ? "Toque" : "Clique ou Enter") + " para jogar");
+        this.spawner = new Timer(650);
+        this.spawner.addEventListener(TimerEvent.TIMER, __bm(this, "onSpawn"));
+        this.difficulty = new Timer(8000);
+        this.difficulty.addEventListener(TimerEvent.TIMER, __bm(this, "onHarder"));
+        this.addEventListener(Event.ENTER_FRAME, __bm(this, "onFrame"));
+        this.stage.addEventListener(KeyboardEvent.KEY_DOWN, __bm(this, "onKeyDown"));
+        this.stage.addEventListener(KeyboardEvent.KEY_UP, __bm(this, "onKeyUp"));
+        this.stage.addEventListener(MouseEvent.MOUSE_MOVE, __bm(this, "onMouseMove"));
+        this.stage.addEventListener(MouseEvent.CLICK, __bm(this, "onClick"));
+    }
+    start() {
+        var old = null;
+        for (var old of __values(this.entities)) {
+            this.removeChild(old);
+        }
+        __setLength(this.entities, 0, null);
+        this.score = ((0) | 0);
+        this.lives = ((3) | 0);
+        this.level = ((1) | 0);
+        this.spawner.delay = 650;
+        this.resume();
+        this.messages.hide();
+        this.changed();
+    }
+    togglePause() {
+        if (this.state == "playing") {
+            this.state = "paused";
+            this.spawner.stop();
+            this.difficulty.stop();
+            this.messages.show("PAUSA", (this.touch ? "Toque" : "Clique ou P") + " para continuar");
+        }
+        else if (this.state == "paused") {
+            this.resume();
+            this.messages.hide();
+        }
+    }
+    get title() {
+        return this.messages.visible ? this.messages.heading : "";
+    }
+    resume() {
+        this.state = "playing";
+        this.spawner.start();
+        this.difficulty.start();
+    }
+    onSpawn(e) {
+        var speed = NaN, bad = false, entity = null;
+        var speed = 2 + this.level * 0.5 + Math.random();
+        var bad = Math.random() < Math.min(0.65, 0.35 + this.level * 0.05);
+        var entity = bad ? new __m["game/entities/Debris"](speed) : new __m["game/entities/Crystal"](speed);
+        this.kinds[__key(entity)] = bad ? "debris" : "crystal";
+        entity.x = 30 + Math.random() * (this.stage.stageWidth - 60);
+        entity.y = -20;
+        this.entities.push(entity);
+        this.addChildAt(entity, this.getChildIndex(this.ship));
+    }
+    onHarder(e) {
+        (this.level = ((this.level + 1) | 0));
+        this.spawner.delay = Math.max(250, this.spawner.delay - 70);
+    }
+    onFrame(e) {
+        var dx = NaN, i = 0, entity = null, alive = false;
+        if (this.state != "playing")
+            return;
+        if (this.keys[__key(Keyboard.LEFT)] || this.keys[__key(Keyboard.A)])
+            this.targetX -= 8;
+        if (this.keys[__key(Keyboard.RIGHT)] || this.keys[__key(Keyboard.D)])
+            this.targetX += 8;
+        this.targetX = Math.max(20, Math.min(this.stage.stageWidth - 20, this.targetX));
+        var dx = this.targetX - this.ship.x;
+        this.ship.x += dx * 0.3;
+        this.ship.thrust(Math.abs(dx) > 3);
+        for (var i = ((this.entities.length - 1) | 0); i >= 0; (i = ((i - 1) | 0))) {
+            var entity = this.entities[i];
+            var alive = entity.update();
+            if (entity.hitTestObject(this.ship)) {
+                this.collide(entity);
+                alive = false;
+            }
+            if (!alive) {
+                this.removeChild(entity);
+                this.entities.splice(i, 1);
+                delete this.kinds[__key(entity)];
+            }
+            if (this.state != "playing")
+                return;
+        }
+    }
+    collide(entity) {
+        var good = false, boom = null;
+        var good = this.kinds[__key(entity)] == "crystal";
+        var boom = new __m["game/entities/Explosion"](good ? 0x7ef7d0 : 0xff7a4a);
+        boom.x = entity.x;
+        boom.y = entity.y;
+        this.addChild(boom);
+        if (good)
+            (this.score = ((this.score + (entity.points)) | 0));
+        else
+            (this.lives = ((this.lives - 1) | 0));
+        this.changed();
+        if (this.lives <= 0)
+            this.gameOver();
+    }
+    gameOver() {
+        var best = false;
+        this.state = "over";
+        this.spawner.stop();
+        this.difficulty.stop();
+        var best = this.score > this.record;
+        if (best) {
+            this.record = ((this.score) | 0);
+            this.saved.data.record = this.record;
+            this.saved.flush();
+        }
+        this.messages.show("FIM DE JOGO", "Pontos: " + this.score + (best ? "  ·  novo recorde!" : "") + "\n" + (this.touch ? "Toque" : "Clique ou Enter") + " para jogar de novo");
+        this.addChild(this.messages);
+        this.changed();
+    }
+    changed() {
+        this.dispatchEvent(new Event(Event.CHANGE));
+    }
+    onKeyDown(e) {
+        this.keys[__key(e.keyCode)] = true;
+        if (e.keyCode == Keyboard.P)
+            this.togglePause();
+        else if ((e.keyCode == Keyboard.ENTER || e.keyCode == Keyboard.SPACE) && (this.state == "title" || this.state == "over"))
+            this.start();
+    }
+    onKeyUp(e) {
+        delete this.keys[__key(e.keyCode)];
+    }
+    onMouseMove(e) {
+        this.targetX = e.stageX;
+    }
+    onClick(e) {
+        if (this.state == "title" || this.state == "over")
+            this.start();
+        else if (this.state == "paused")
+            this.togglePause();
+    }
+    /** em tela de toque as instruções não falam em mouse nem teclado */
+    get touch() {
+        return window.matchMedia("(pointer: coarse)").matches;
+    }
+    drawMoon() {
+        var i = 0;
+        this.graphics.beginFill(0xffffff, 0.7);
+        for (var i = ((0) | 0); i < 70; (i = ((i + 1) | 0))) {
+            this.graphics.drawCircle(Math.random() * 640, Math.random() * 320, Math.random() * 1.4);
+        }
+        this.graphics.endFill();
+        this.graphics.beginFill(0x3a3f5c);
+        this.graphics.drawEllipse(-120, 372, 880, 140);
+        this.graphics.endFill();
+        this.graphics.beginFill(0x2c3049);
+        this.graphics.drawEllipse(90, 385, 90, 18);
+        this.graphics.drawEllipse(430, 392, 130, 22);
+        this.graphics.endFill();
+    }
+}
+Main.prototype.state = "title";
+Main.prototype.score = 0;
+Main.prototype.lives = ((3) | 0);
+Main.prototype.record = 0;
+Main.prototype.level = ((1) | 0);
+Main.prototype.ship = null;
+Main.prototype.messages = null;
+Main.prototype.spawner = null;
+Main.prototype.difficulty = null;
+Main.prototype.saved = null;
+Main.prototype.targetX = 320;
+__m["game/Main"] = Main;
+__registerClass("game.Main", Main);
+})();
+// game/entities/IUpdatable.sts
+(() => {
+var IUpdatable = __interface("IUpdatable", []);
+__m["game/entities/IUpdatable"] = IUpdatable;
+__registerClass("game.entities.IUpdatable", IUpdatable);
+})();
+// game/entities/Entity.sts
+(() => {
+class Entity extends Sprite {
+    static FLOOR = 430;
+    constructor(speed) {
+        super();
+        __field(this, "speed", NaN);
+        __field(this, "age", 0);
+        this.speed = speed;
+    }
+    update() {
+        (this.age = ((this.age + 1) | 0));
+        this.y += this.speed;
+        return this.y < Entity.FLOOR;
+    }
+    get points() {
+        return ((0) | 0);
+    }
+    get frames() {
+        return ((this.age) | 0);
+    }
+}
+Entity.prototype.speed = NaN;
+Entity.prototype.age = 0;
+__implements(Entity, [__m["game/entities/IUpdatable"]]);
+__m["game/entities/Entity"] = Entity;
+__registerClass("game.entities.Entity", Entity);
+})();
+// game/entities/Crystal.sts
+(() => {
+class Crystal extends __m["game/entities/Entity"] {
+    constructor(fallSpeed) {
+        var shape = null, i = 0;
+        super(fallSpeed);
+        __field(this, "speed$p$game$entities$Crystal", 0.09);
+        var shape = [0, -13, 9, -3, 6, 11, -6, 11, -9, -3];
+        this.graphics.lineStyle(2, 0xd8fff4);
+        this.graphics.beginFill(0x35e0c0);
+        this.graphics.moveTo(shape[0], shape[1]);
+        for (var i = ((2) | 0); i < shape.length; (i = ((i + (2)) | 0))) {
+            this.graphics.lineTo(shape[i], shape[i + 1]);
+        }
+        this.graphics.lineTo(shape[0], shape[1]);
+        this.graphics.endFill();
+    }
+    update() {
+        this.alpha = 0.8 + 0.2 * Math.sin(this.frames * this.speed$p$game$entities$Crystal * 3);
+        return super.update();
+    }
+    get points() {
+        return ((10) | 0);
+    }
+}
+Crystal.prototype.speed$p$game$entities$Crystal = 0.09;
+__m["game/entities/Crystal"] = Crystal;
+__registerClass("game.entities.Crystal", Crystal);
+})();
+// game/entities/Debris.sts
+(() => {
+class Debris extends __m["game/entities/Entity"] {
+    constructor(fallSpeed) {
+        var sides = 0, i = 0, angle = NaN, radius = NaN;
+        super(fallSpeed);
+        __field(this, "speed$p$game$entities$Debris", NaN);
+        this.speed$p$game$entities$Debris = Math.random() * 6 - 3;
+        this.graphics.lineStyle(2, 0xffb38a);
+        this.graphics.beginFill(0x8a4b3c);
+        var sides = ((7) | 0);
+        for (var i = ((0) | 0); i <= sides; (i = ((i + 1) | 0))) {
+            var angle = (i % sides) / sides * Math.PI * 2;
+            var radius = 11 + (i % sides % 3) * 3;
+            if (i == 0)
+                this.graphics.moveTo(radius, 0);
+            else
+                this.graphics.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+        }
+        this.graphics.endFill();
+    }
+    update() {
+        this.rotation += this.speed$p$game$entities$Debris;
+        return super.update();
+    }
+}
+Debris.prototype.speed$p$game$entities$Debris = NaN;
+__m["game/entities/Debris"] = Debris;
+__registerClass("game.entities.Debris", Debris);
+})();
+// game/entities/Explosion.sts
+(() => {
+class Explosion extends MovieClip {
+    static defined = false;
+    constructor(color) {
+        color = ((color) >>> 0);
+        super();
+        if (!Explosion.defined)
+            Explosion.define();
+        Library.attach(this, "lunar.boom");
+        this.transform.colorTransform = Explosion.tint(color);
+        this.addFrameScript(this.totalFrames - 1, __bm(this, "finish"));
+        this.gotoAndPlay("boom");
+    }
+    finish() {
+        this.stop();
+        if (this.parent)
+            this.parent.removeChild(this);
+    }
+    static tint(color) {
+        var result = null;
+        color = ((color) >>> 0);
+        var result = new ColorTransform();
+        result.color = color;
+        return result;
+    }
+    static define() {
+        var frames = null, step = 0;
+        Explosion.defined = true;
+        var frames = [null];
+        for (var step = ((1) | 0); step <= 12; (step = ((step + 1) | 0))) {
+            frames.push(Explosion.ring(step));
+        }
+        Library.define("lunar.boom", { frames: frames, labels: { boom: 2 }, frameRate: 30 });
+    }
+    static ring(step) {
+        step = ((step) | 0);
+        return function (g) {
+            var i = 0, angle = NaN;
+            g.beginFill(0xffffff, 1 - step / 14);
+            for (var i = ((0) | 0); i < 8; (i = ((i + 1) | 0))) {
+                var angle = i * Math.PI / 4;
+                g.drawCircle(Math.cos(angle) * step * 4, Math.sin(angle) * step * 4, 6 - step * 0.4);
+            }
+            g.endFill();
+        };
+    }
+}
+__m["game/entities/Explosion"] = Explosion;
+__registerClass("game.entities.Explosion", Explosion);
+})();
+// game/entities/Ship.sts
+(() => {
+/** Nave: quadros 1-2 ("idle") e 3-6 ("thrust"), desenhados por código. */
+class Ship extends MovieClip {
+    static defined = false;
+    constructor() {
+        super();
+        if (!Ship.defined)
+            Ship.define();
+        Library.attach(this, "lunar.ship");
+        this.addFrameScript(1, __bm(this, "loopIdle"), 5, __bm(this, "loopThrust"));
+        this.gotoAndPlay("idle");
+    }
+    thrust(on) {
+        var moving = false;
+        var moving = this.currentLabel == "thrust";
+        if (on != moving)
+            this.gotoAndPlay(on ? "thrust" : "idle");
+    }
+    loopIdle() {
+        this.gotoAndPlay("idle");
+    }
+    loopThrust() {
+        this.gotoAndPlay("thrust");
+    }
+    static define() {
+        var frames = null, flame = 0;
+        Ship.defined = true;
+        var frames = [];
+        for (var flame of __values([0, 2, 8, 14, 10, 16])) {
+            flame = ((flame) | 0);
+            frames.push(Ship.drawer(flame));
+        }
+        Library.define("lunar.ship", { frames: frames, labels: { idle: 1, thrust: 3 }, frameRate: 12 });
+    }
+    static drawer(flame) {
+        flame = ((flame) | 0);
+        return function (g) {
+            if (flame > 0) {
+                g.beginFill(0xffa53c);
+                g.moveTo(-7, 10);
+                g.lineTo(0, 12 + flame);
+                g.lineTo(7, 10);
+                g.endFill();
+            }
+            g.beginFill(0xc9d4ff);
+            g.moveTo(0, -18);
+            g.lineTo(18, 12);
+            g.lineTo(0, 6);
+            g.lineTo(-18, 12);
+            g.lineTo(0, -18);
+            g.endFill();
+            g.beginFill(0x3b4ba8);
+            g.drawCircle(0, -3, 4);
+            g.endFill();
+        };
+    }
+}
+__m["game/entities/Ship"] = Ship;
+__registerClass("game.entities.Ship", Ship);
+})();
+// game/ui/Messages.sts
+(() => {
+class Messages extends Sprite {
+    constructor(width) {
+        super();
+        __field(this, "title", null);
+        __field(this, "details", null);
+        this.title = this.field(36, 0x7ef7d0, 120, width);
+        this.details = this.field(24, 0xe8ecff, 185, width);
+        this.mouseEnabled = false;
+        this.mouseChildren = false;
+    }
+    show(heading, text) {
+        this.title.text = heading;
+        this.details.text = text;
+        this.visible = true;
+    }
+    hide() {
+        this.visible = false;
+    }
+    get heading() {
+        return this.title.text;
+    }
+    field(size, color, top, width) {
+        var result = null, format = null;
+        size = ((size) | 0);
+        color = ((color) >>> 0);
+        var result = new TextField();
+        var format = new TextFormat("Arial", size, color, true);
+        format.align = TextFormatAlign.CENTER;
+        result.defaultTextFormat = format;
+        result.width = width;
+        result.height = 120;
+        result.multiline = true;
+        result.selectable = false;
+        result.y = top;
+        this.addChild(result);
+        return result;
+    }
+}
+Messages.prototype.title = null;
+Messages.prototype.details = null;
+__m["game/ui/Messages"] = Messages;
+__registerClass("game.ui.Messages", Messages);
+})();
+export default __m["game/Main"];

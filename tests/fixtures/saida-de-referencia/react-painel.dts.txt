@@ -1,0 +1,20 @@
+import * as __ext0 from "stagescript";
+type int = number;
+type uint = number;
+type __Fn = (...args: any[]) => any;
+type __Object = any;
+interface __Interface<T> { new (...args: any[]): T; prototype: T }
+declare namespace __Painel {
+  import HtmlSprite = __ext0.HtmlSprite;
+  export class Painel extends HtmlSprite {
+      private lista;
+      private itens;
+      constructor();
+      registrar(texto: string): void;
+      private entrar;
+      private sair;
+      private limpar;
+  }
+}
+export import Painel = __Painel.Painel;
+export default Painel;

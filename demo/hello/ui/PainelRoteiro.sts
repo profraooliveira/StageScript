@@ -1,0 +1,14 @@
+// Roteiro sobre um elemento da página: `btnReset` e `status` são ligados pelo nome.
+extends HtmlSprite;
+
+var btnReset:HtmlButton;
+var status:HtmlSprite;
+
+btnReset.addEventListener(MouseEvent.CLICK, onReset);
+status.text = "pronto";
+
+function onReset(e:MouseEvent):void {
+  var palco:* = document.querySelector("html-stage");
+  (palco.stsRoot as Roteiro).reset();
+  status.text = "contador reiniciado";
+}

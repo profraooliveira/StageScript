@@ -1,0 +1,11 @@
+node_modules
+dist
+tests/.tmp-*
+.claude/
+# pasta criada pelo início rápido
+ola/
+# capturas dos scripts scripts/capture-*.mjs e a pasta do GitHub Pages (npm run pages)
+capturas/
+pages/
+# relatório do npm run coverage
+coverage/

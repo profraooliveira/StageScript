@@ -1,0 +1,153 @@
+import { __field, __is, __bm, __values, MouseEvent, Event, HtmlDocument, HttpClient, HttpError, RealtimeEvent, WebSocketClient, __registerClass, __json } from "stagescript";
+const __m = {};
+// Main.sts
+(() => {
+class Main extends HtmlDocument {
+    constructor() {
+        super();
+        __field(this, "produtos", null);
+        __field(this, "comprar", null);
+        __field(this, "pedido", null);
+        __field(this, "errar", null);
+        __field(this, "erro", null);
+        __field(this, "estado", null);
+        __field(this, "texto", null);
+        __field(this, "enviar", null);
+        __field(this, "derrubar", null);
+        __field(this, "mensagens", null);
+        __field(this, "api", new HttpClient("/api", { timeout: 5000 }));
+        __field(this, "ws", null);
+        __field(this, "catalogo", null);
+        this.addEventListener(Event.ADDED_TO_STAGE, __bm(this, "iniciar"));
+    }
+    async iniciar(e) {
+        var p = null;
+        this.comprar.addEventListener(MouseEvent.CLICK, __bm(this, "aoComprar"));
+        this.errar.addEventListener(MouseEvent.CLICK, __bm(this, "aoErrar"));
+        this.enviar.addEventListener(MouseEvent.CLICK, __bm(this, "aoEnviar"));
+        this.derrubar.addEventListener(MouseEvent.CLICK, __bm(this, "aoDerrubar"));
+        this.catalogo = await this.api.getList("produtos", __m["loja/Produto"]);
+        for (var p of __values(this.catalogo))
+            this.produtos.addItem(p.rotulo());
+        this.ws = new WebSocketClient("ws://" + location.host + "/tempo-real", {
+            reconnect: { initial: 300, max: 3000 },
+            heartbeat: { interval: 10000 }
+        });
+        this.ws.on("mensagem", __m["loja/Mensagem"], __bm(this, "aoMensagem"));
+        this.ws.addEventListener(RealtimeEvent.OPEN, __bm(this, "aoEstado"));
+        this.ws.addEventListener(RealtimeEvent.RECONNECTING, __bm(this, "aoEstado"));
+        this.ws.addEventListener(RealtimeEvent.RECONNECTED, __bm(this, "aoEstado"));
+        this.ws.addEventListener(RealtimeEvent.CLOSE, __bm(this, "aoEstado"));
+        await this.ws.connect();
+    }
+    async aoComprar(e) {
+        var novo = null;
+        var novo = await this.api.post("pedidos", { produtos: this.catalogo }, __m["loja/Pedido"]);
+        this.pedido.text = "pedido " + novo.id + " de " + novo.criadoEm.getFullYear() + ": " + novo.total().toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+    async aoErrar(e) {
+        try {
+            await this.api.get("nao-existe");
+        }
+        catch (__e) {
+            if (__is(__e /*@is*/, HttpError)) {
+                let falha = __e;
+                this.erro.text = "HTTP " + falha.status + ": " + falha.body.motivo;
+            }
+            else
+                throw __e;
+        }
+    }
+    aoEnviar(e) {
+        this.ws.send("mensagem", { autor: "você", texto: this.texto.value || "olá", quando: new Date() });
+    }
+    aoDerrubar(e) { this.ws.send("derrubar"); }
+    aoMensagem(m) {
+        this.mensagens.addItem(m.autor + " (" + m.quando.toLocaleTimeString() + "): " + m.texto);
+    }
+    aoEstado(e) { this.estado.text = e.type + " / " + this.ws.state; }
+}
+Main.prototype.produtos = null;
+Main.prototype.comprar = null;
+Main.prototype.pedido = null;
+Main.prototype.errar = null;
+Main.prototype.erro = null;
+Main.prototype.estado = null;
+Main.prototype.texto = null;
+Main.prototype.enviar = null;
+Main.prototype.derrubar = null;
+Main.prototype.mensagens = null;
+Main.prototype.ws = null;
+Main.prototype.catalogo = null;
+__m["Main"] = Main;
+__registerClass("Main", Main);
+})();
+// loja/Produto.sts
+(() => {
+class Produto {
+    constructor() {
+        __field(this, "id", 0);
+        __field(this, "nome", null);
+        __field(this, "preco", NaN);
+    }
+    rotulo() { return this.nome + " - " + this.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+}
+Produto.prototype.id = 0;
+Produto.prototype.nome = null;
+Produto.prototype.preco = NaN;
+__json(Produto, [
+    ["id", "i"],
+    ["nome", "s"],
+    ["preco", "n"]
+]);
+__m["loja/Produto"] = Produto;
+__registerClass("loja.Produto", Produto);
+})();
+// loja/Pedido.sts
+(() => {
+class Pedido {
+    constructor() {
+        __field(this, "id", 0);
+        __field(this, "criadoEm", null);
+        __field(this, "produtos", null);
+    }
+    total() {
+        var soma = NaN, p = null;
+        var soma = 0;
+        for (var p of __values(this.produtos))
+            soma += p.preco;
+        return soma;
+    }
+}
+Pedido.prototype.id = 0;
+Pedido.prototype.criadoEm = null;
+Pedido.prototype.produtos = null;
+__json(Pedido, [
+    ["id", "i"],
+    ["criadoEm", "d", 0, "created_at"],
+    ["produtos", [() => __m["loja/Produto"]]]
+]);
+__m["loja/Pedido"] = Pedido;
+__registerClass("loja.Pedido", Pedido);
+})();
+// loja/Mensagem.sts
+(() => {
+class Mensagem {
+    constructor() {
+        __field(this, "autor", null);
+        __field(this, "texto", null);
+        __field(this, "quando", null);
+    }
+}
+Mensagem.prototype.autor = null;
+Mensagem.prototype.texto = null;
+Mensagem.prototype.quando = null;
+__json(Mensagem, [
+    ["autor", "s"],
+    ["texto", "s"],
+    ["quando", "d"]
+]);
+__m["loja/Mensagem"] = Mensagem;
+__registerClass("loja.Mensagem", Mensagem);
+})();
+export default __m["Main"];

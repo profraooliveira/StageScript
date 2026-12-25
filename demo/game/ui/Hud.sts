@@ -1,0 +1,42 @@
+package game.ui {
+  import stagescript.events.Event;
+  import stagescript.events.MouseEvent;
+  import stagescript.html.HtmlButton;
+  import stagescript.html.HtmlSprite;
+  import game.Main;
+
+  /** Painel HTML: os elementos com id viram os campos de mesmo nome. */
+  public class Hud extends HtmlSprite {
+    public var lblScore:HtmlSprite;
+    public var lblLives:HtmlSprite;
+    public var lblRecord:HtmlSprite;
+    public var btnStart:HtmlButton;
+    public var btnPause:HtmlButton;
+
+    public function Hud() {
+      addEventListener(Event.ADDED_TO_STAGE, onAdded);
+    }
+
+    private function onAdded(e:Event):void {
+      btnStart.addEventListener(MouseEvent.CLICK, onStart);
+      btnPause.addEventListener(MouseEvent.CLICK, onPause);
+      Main.current.addEventListener(Event.CHANGE, onChange);
+      onChange(null);
+    }
+
+    private function onStart(e:MouseEvent):void {
+      Main.current.start();
+    }
+
+    private function onPause(e:MouseEvent):void {
+      Main.current.togglePause();
+    }
+
+    private function onChange(e:Event):void {
+      var game:Main = Main.current;
+      lblScore.text = String(game.score);
+      lblLives.text = String(game.lives);
+      lblRecord.text = String(game.record);
+    }
+  }
+}

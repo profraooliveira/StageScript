@@ -1,0 +1,117 @@
+import { __field, __as, __bm, __values, Sprite, Vector3D, TextField, TextFieldAutoSize, TextFormat, CarPaintMaterial, ChromeMaterial, ColorMaterial, CubeGeometry, CylinderGeometry, EnvironmentMap, GlassMaterial, Mesh, MouseEvent3D, Object3D, OrbitController, PlaneGeometry, SkyBox, SphereGeometry, View3D, __registerClass } from "stagescript";
+const __m = {};
+// Main.sts
+(() => {
+class Main extends Sprite {
+    static current = null;
+    static CLICK_COLORS = [0xf2c200, 0x2e9e4f, 0x1d5fd1, 0xc62828, 0xe8e2d0];
+    constructor() {
+        var floor = null;
+        super();
+        __field(this, "view", null);
+        __field(this, "orbit", null);
+        __field(this, "body", null);
+        __field(this, "painted", []);
+        __field(this, "label", null);
+        __field(this, "height3d", 0);
+        __field(this, "clicks", 0);
+        Main.current = this;
+        this.view = new View3D();
+        this.view.scene.skyBox = new SkyBox(EnvironmentMap.gradient());
+        this.addChild(this.view);
+        var floor = this.add(this.view.scene, "chao", new PlaneGeometry(40, 40), new ColorMaterial(0x70747c), 0, 0, 0);
+        floor.mouseEnabled = false;
+        this.buildCar();
+        this.view.camera.x = 5;
+        this.view.camera.y = 3;
+        this.view.camera.z = 6;
+        this.orbit = new OrbitController(this.view.camera, new Vector3D(0, 0.8, 0));
+        this.orbit.minTiltAngle = 3;
+        this.orbit.minDistance = 4;
+        this.orbit.maxDistance = 20;
+        this.orbit.attach(this.stage);
+        this.label = new TextField();
+        this.label.defaultTextFormat = new TextFormat("Arial", 28, 0x202020, true);
+        this.label.autoSize = TextFieldAutoSize.LEFT;
+        this.label.selectable = false;
+        this.label.mouseEnabled = false;
+        this.label.x = 12;
+        this.label.y = 10;
+        this.addChild(this.label);
+    }
+    paint(color) {
+        var mesh = null;
+        color = ((color) >>> 0);
+        for (var mesh of __values(this.painted)) {
+            mesh.material.color = color;
+        }
+    }
+    toggleMetallic() {
+        var mesh = null, material = null;
+        for (var mesh of __values(this.painted)) {
+            var material = __as(mesh.material, CarPaintMaterial);
+            material.metallic = !material.metallic;
+        }
+    }
+    suspension(step) {
+        this.height3d = Math.max(-0.15, Math.min(0.45, this.height3d + step));
+        this.body.y = this.height3d;
+    }
+    add(parent, name, geometry, material, px, py, pz) {
+        var mesh = null;
+        var mesh = new Mesh(geometry, material);
+        mesh.name = name;
+        mesh.x = px;
+        mesh.y = py;
+        mesh.z = pz;
+        parent.addChild(mesh);
+        return mesh;
+    }
+    addPaint(name, geometry, px, py, pz) {
+        this.painted.push(this.add(this.body, name, geometry, new CarPaintMaterial(0xc62828), px, py, pz));
+    }
+    buildCar() {
+        var car = null, side = NaN;
+        var car = this.view.scene.addChild(new Object3D());
+        car.name = "carro";
+        this.body = car.addChild(new Object3D());
+        this.body.name = "conjunto_carroceria";
+        this.addPaint("carroceria", new CubeGeometry(2, 0.55, 4), 0, 0.85, 0);
+        this.addPaint("capo", new CubeGeometry(1.8, 0.12, 1.1), 0, 1.18, 1.35);
+        this.addPaint("teto", new CubeGeometry(1.6, 0.12, 1.5), 0, 1.86, -0.35);
+        this.add(this.body, "vidros", new CubeGeometry(1.64, 0.68, 1.7), new GlassMaterial(0x8fc0d8, 0.3), 0, 1.46, -0.35);
+        this.add(this.body, "parachoque_dianteiro", new CubeGeometry(2.2, 0.2, 0.22), new ChromeMaterial(), 0, 0.68, 2.1);
+        this.add(this.body, "parachoque_traseiro", new CubeGeometry(2.2, 0.2, 0.22), new ChromeMaterial(), 0, 0.68, -2.1);
+        for (var side of __values([-0.65, 0.65])) {
+            this.add(this.body, "farol", new SphereGeometry(0.17), new ChromeMaterial(0xfff4c2), side, 0.92, 2.0);
+        }
+        this.addWheel(car, "roda_dianteira_esq", 1.12, 1.3);
+        this.addWheel(car, "roda_dianteira_dir", -1.12, 1.3);
+        this.addWheel(car, "roda_traseira_esq", 1.12, -1.3);
+        this.addWheel(car, "roda_traseira_dir", -1.12, -1.3);
+        // o clique borbulha da peça até o grupo "carro"
+        car.addEventListener(MouseEvent3D.CLICK, __bm(this, "onPart"));
+    }
+    addWheel(car, name, px, pz) {
+        var tyre = null;
+        var tyre = this.add(car, name, new CylinderGeometry(0.48, 0.48, 0.36, 32), new ColorMaterial(0x1c1c1e), px, 0.48, pz);
+        tyre.rotationZ = 90;
+        this.add(tyre, "calota", new CylinderGeometry(0.24, 0.24, 0.4, 24), new ChromeMaterial(), 0, 0, 0);
+    }
+    onPart(e) {
+        var mesh = null;
+        var mesh = __as(e.target, Mesh);
+        mesh.material.color = Main.CLICK_COLORS[(((this.clicks = ((this.clicks + 1) | 0)) - 1) | 0) % Main.CLICK_COLORS.length];
+        this.label.text = "Peça: " + mesh.name;
+    }
+}
+Main.prototype.view = null;
+Main.prototype.orbit = null;
+Main.prototype.body = null;
+Main.prototype.label = null;
+Main.prototype.height3d = 0;
+Main.prototype.clicks = 0;
+__m["Main"] = Main;
+__registerClass("Main", Main);
+})();
+export default __m["Main"];

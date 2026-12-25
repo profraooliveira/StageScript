@@ -1,0 +1,35 @@
+import { __field, __bm, Event, HtmlSprite, __registerClass } from "stagescript";
+import { ReactComponent } from "stagescript/react";
+import { Historico } from "./Historico";
+const __m = {};
+// Painel.sts
+(() => {
+class Painel extends HtmlSprite {
+    constructor() {
+        super();
+        __field(this, "lista", null);
+        __field(this, "itens", []);
+        this.addEventListener(Event.ADDED_TO_STAGE, __bm(this, "entrar"));
+        this.addEventListener(Event.REMOVED_FROM_STAGE, __bm(this, "sair"));
+    }
+    registrar(texto) {
+        this.itens = [texto].concat(this.itens).slice(0, 5);
+        this.lista.props.itens = this.itens;
+    }
+    entrar(e) {
+        this.lista = new ReactComponent(Historico, { itens: this.itens });
+        this.lista.addEventListener("onLimpar", __bm(this, "limpar"));
+        this.addChild(this.lista);
+    }
+    // o que a classe criou, a classe desfaz (em StrictMode o React monta duas vezes)
+    sair(e) { this.lista.dispose(); }
+    limpar(e) {
+        this.itens = [];
+        this.lista.props.itens = this.itens;
+    }
+}
+Painel.prototype.lista = null;
+__m["Painel"] = Painel;
+__registerClass("Painel", Painel);
+})();
+export default __m["Painel"];

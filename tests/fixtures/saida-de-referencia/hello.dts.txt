@@ -1,0 +1,37 @@
+import * as __ext0 from "stagescript";
+type int = number;
+type uint = number;
+type __Fn = (...args: any[]) => any;
+type __Object = any;
+interface __Interface<T> { new (...args: any[]): T; prototype: T }
+declare namespace __Main {
+  import Sprite = __ext0.Sprite;
+  export class Main extends Sprite {
+      static current: Main;
+      private static readonly COLORS;
+      private ball;
+      private label;
+      private clicks;
+      constructor();
+      get count(): int;
+      reset(): void;
+      private onFrame;
+      private onClick;
+      private showCount;
+  }
+}
+declare namespace __shapes_Ball {
+  import Sprite = __ext0.Sprite;
+  export class Ball extends Sprite {
+      private radius;
+      private vx;
+      private vy;
+      color: uint;
+      constructor(radius?: number);
+      paint(value: uint): void;
+      step(width: number, height: number): void;
+  }
+}
+export import Main = __Main.Main;
+export import Ball = __shapes_Ball.Ball;
+export default Main;

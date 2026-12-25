@@ -1,0 +1,11 @@
+{
+  "hello": "demo/hello/Main.sts",
+  "cube3d": "demo/cube3d/Main.sts",
+  "game": "demo/game/Main.sts",
+  "ui": { "entry": "demo/ui/Main.sts", "packages": { "lodash": "lodash" } },
+  "scene3d": "demo/scene3d/Main.sts",
+  "net": "demo/net/Main.sts",
+  "react-contador": "demo/react/Contador.sts",
+  "react-painel": "demo/react/Painel.sts",
+  "react-palco": "demo/react/Palco.sts"
+}

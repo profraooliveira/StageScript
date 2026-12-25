@@ -1,0 +1,29 @@
+import { __field, __bm, __registerClass } from "stagescript";
+import { __h } from "stagescript/react";
+import { Component } from "stagescript/react";
+const __m = {};
+// Contador.sts
+(() => {
+class Contador extends Component {
+    constructor() {
+        super(...arguments);
+        __field(this, "passo", ((1) | 0));
+        __field(this, "total", 0);
+    }
+    somar() { (this.total = ((this.total + (this.passo)) | 0)); }
+    render() {
+        return __h("p", null,
+            __h("button", { id: "somar", onClick: __bm(this, "somar") },
+                "Somar ",
+                this.passo),
+            "Total: ",
+            __h("output", { id: "total" }, this.total));
+    }
+}
+Contador.prototype.passo = ((1) | 0);
+Contador.prototype.total = 0;
+Contador.__stsFields = { props: ["passo"], state: ["total"] };
+__m["Contador"] = Contador;
+__registerClass("Contador", Contador);
+})();
+export default __m["Contador"];

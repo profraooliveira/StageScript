@@ -1,0 +1,45 @@
+package {
+  import stagescript.display.Sprite;
+  import stagescript.events.Event;
+
+  public class Palco extends Sprite {
+    private var bola:Sprite = new Sprite();
+    private var vx:Number = 4;
+    private var cores:Array = [0x2ED3B7, 0xF79009, 0xF670C7];
+    private var cor:int;
+
+    public function Palco() {
+      pintar();
+      bola.x = 40;
+      bola.y = 100;
+      addChild(bola);
+      continuar();
+      addEventListener(Event.REMOVED_FROM_STAGE, sair);
+    }
+
+    public function pausar():void { removeEventListener(Event.ENTER_FRAME, mover); }
+    public function continuar():void { addEventListener(Event.ENTER_FRAME, mover); }
+
+    public function trocarCor():void {
+      cor = (cor + 1) % cores.length;
+      pintar();
+    }
+
+    private function sair(e:Event):void { pausar(); }
+
+    private function pintar():void {
+      bola.graphics.clear();
+      bola.graphics.beginFill(cores[cor]);
+      bola.graphics.drawCircle(0, 0, 24);
+      bola.graphics.endFill();
+    }
+
+    private function mover(e:Event):void {
+      bola.x += vx;
+      if (bola.x > 456 || bola.x < 24) {
+        vx = -vx;
+        dispatchEvent(new Event("quique"));
+      }
+    }
+  }
+}

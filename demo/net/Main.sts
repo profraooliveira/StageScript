@@ -1,0 +1,83 @@
+package {
+  import stagescript.events.MouseEvent;
+  import stagescript.events.Event;
+  import stagescript.html.HtmlDocument;
+  import stagescript.html.HtmlButton;
+  import stagescript.html.HtmlList;
+  import stagescript.html.HtmlText;
+  import stagescript.html.HtmlInput;
+  import stagescript.net.HttpClient;
+  import stagescript.net.HttpError;
+  import stagescript.net.RealtimeEvent;
+  import stagescript.net.WebSocketClient;
+  import loja.Produto;
+  import loja.Pedido;
+  import loja.Mensagem;
+
+  public class Main extends HtmlDocument {
+    public var produtos:HtmlList;
+    public var comprar:HtmlButton;
+    public var pedido:HtmlText;
+    public var errar:HtmlButton;
+    public var erro:HtmlText;
+    public var estado:HtmlText;
+    public var texto:HtmlInput;
+    public var enviar:HtmlButton;
+    public var derrubar:HtmlButton;
+    public var mensagens:HtmlList;
+
+    private var api:HttpClient = new HttpClient("/api", { timeout: 5000 });
+    private var ws:WebSocketClient;
+    private var catalogo:Vector.<Produto>;
+
+    public function Main() {
+      addEventListener(Event.ADDED_TO_STAGE, iniciar);
+    }
+
+    private async function iniciar(e:Event):void {
+      comprar.addEventListener(MouseEvent.CLICK, aoComprar);
+      errar.addEventListener(MouseEvent.CLICK, aoErrar);
+      enviar.addEventListener(MouseEvent.CLICK, aoEnviar);
+      derrubar.addEventListener(MouseEvent.CLICK, aoDerrubar);
+
+      catalogo = await api.getList("produtos", Produto);
+      for each (var p:Produto in catalogo) produtos.addItem(p.rotulo());
+
+      ws = new WebSocketClient("ws://" + location.host + "/tempo-real", {
+        reconnect: { initial: 300, max: 3000 },
+        heartbeat: { interval: 10000 }
+      });
+      ws.on("mensagem", Mensagem, aoMensagem);
+      ws.addEventListener(RealtimeEvent.OPEN, aoEstado);
+      ws.addEventListener(RealtimeEvent.RECONNECTING, aoEstado);
+      ws.addEventListener(RealtimeEvent.RECONNECTED, aoEstado);
+      ws.addEventListener(RealtimeEvent.CLOSE, aoEstado);
+      await ws.connect();
+    }
+
+    private async function aoComprar(e:MouseEvent):void {
+      var novo:Pedido = await api.post("pedidos", { produtos: catalogo }, Pedido);
+      pedido.text = "pedido " + novo.id + " de " + novo.criadoEm.getFullYear() + ": " + novo.total().toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    private async function aoErrar(e:MouseEvent):void {
+      try {
+        await api.get("nao-existe");
+      } catch (falha:HttpError) {
+        erro.text = "HTTP " + falha.status + ": " + falha.body.motivo;
+      }
+    }
+
+    private function aoEnviar(e:MouseEvent):void {
+      ws.send("mensagem", { autor: "você", texto: texto.value || "olá", quando: new Date() });
+    }
+
+    private function aoDerrubar(e:MouseEvent):void { ws.send("derrubar"); }
+
+    private function aoMensagem(m:Mensagem):void {
+      mensagens.addItem(m.autor + " (" + m.quando.toLocaleTimeString() + "): " + m.texto);
+    }
+
+    private function aoEstado(e:RealtimeEvent):void { estado.text = e.type + " / " + ws.state; }
+  }
+}

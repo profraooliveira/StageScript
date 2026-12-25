@@ -1,0 +1,38 @@
+/*
+ * Comum às demos: o palco encolhe para caber na tela mantendo a proporção.
+ * Cada <html-stage> informa o tamanho em `--w` e `--h`. O runtime já converte a posição do
+ * ponteiro pelo tamanho exibido, então mouse e toque continuam acertando o alvo.
+ */
+html-stage {
+  display: block !important; /* o loader põe `inline-block` no próprio elemento */
+  width: min(100%, var(--w) * 1px, (100vh - 56px) * var(--w) / var(--h));
+  width: min(100%, var(--w) * 1px, (100dvh - 56px) * var(--w) / var(--h));
+  aspect-ratio: var(--w) / var(--h);
+  overflow: hidden;
+}
+/* o canvas do Stage3D (data-stage3d) é posicionado pelo próprio runtime */
+html-stage canvas:not([data-stage3d]) {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* link de volta, acrescentado por `npm run pages` */
+.voltar {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: inherit;
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
+
+/* instruções conforme o tipo de entrada: mouse e teclado ou tela de toque */
+.toque { display: none; }
+@media (pointer: coarse) {
+  .mouse { display: none; }
+  .toque { display: block; }
+}
+
+@media (max-width: 700px), (max-height: 500px) {
+  body { margin: 12px; padding: 0; }
+}

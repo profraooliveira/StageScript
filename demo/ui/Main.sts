@@ -1,0 +1,89 @@
+package {
+  import stagescript.events.MouseEvent;
+  import stagescript.events.Event;
+  import stagescript.html.Html;
+  import stagescript.html.HtmlDocument;
+  import stagescript.html.HtmlComponent;
+  import stagescript.html.HtmlText;
+  import stagescript.html.HtmlEvent;
+  import lodash.upperFirst;
+  import ui.Moral;
+  import ui.Aviso;
+
+  public class Main extends HtmlDocument {
+    // instâncias nomeadas: o `id` do elemento é o nome da variável
+    public var nome:HtmlComponent;
+    public var mood:Moral;
+    public var moralTexto:HtmlText;
+    public var abrir:HtmlComponent;
+    public var fechar:HtmlComponent;
+    public var mochila:HtmlComponent;
+    public var conteudo:HtmlText;
+    public var aviso:Aviso;
+    public var status:HtmlText;
+
+    private var aberturas:int;
+
+    public function Main() {
+      // toda tag <sl-alert> passa a ser um `Aviso` (antes de as instâncias nomeadas serem ligadas)
+      Html.map("sl-alert", Aviso);
+      addEventListener(Event.ADDED_TO_STAGE, iniciar);
+    }
+
+    private function iniciar(e:Event):void {
+      // espera a biblioteca definir os custom elements antes de chamar métodos deles
+      Promise.all([nome.ready, mood.ready, abrir.ready, fechar.ready, mochila.ready, aviso.ready]).then(ligar);
+    }
+
+    private function ligar():void {
+      abrir.addEventListener(MouseEvent.CLICK, onAbrir);
+      fechar.addEventListener(MouseEvent.CLICK, onFechar);
+      nome.addEventListener("sl-input", onNome);          // evento próprio da biblioteca
+      mood.addEventListener("sl-change", onMoral);
+      mochila.addEventListener("sl-after-show", onMochilaAberta);
+      mochila.addEventListener("sl-after-hide", onMochilaFechada);
+      mood.definir(3);
+      mostrarMoral();
+      status.text = "pronto";
+    }
+
+    private function nomeDoHeroi():String {
+      var digitado:String = nome.get("value");            // lê propriedade do componente
+      return upperFirst(digitado || "herói sem nome");     // função do lodash
+    }
+
+    private function onNome(e:HtmlEvent):void {
+      mochila.set("label", "Mochila de " + nomeDoHeroi()); // escreve propriedade
+      status.text = "nome: " + nomeDoHeroi();
+    }
+
+    private function onMoral(e:HtmlEvent):void {
+      mostrarMoral();
+    }
+
+    private function mostrarMoral():void {
+      moralTexto.text = mood.descricao;
+    }
+
+    private function onAbrir(e:MouseEvent):void {
+      conteudo.text = nomeDoHeroi() + " leva " + mood.valor + " poções.";
+      mochila.call("show");                               // método da biblioteca
+    }
+
+    private function onFechar(e:MouseEvent):void {
+      mochila.call("hide");
+    }
+
+    private function onMochilaAberta(e:HtmlEvent):void {
+      if (e.target != mochila) return;
+      aberturas++;
+      status.text = "mochila aberta (" + aberturas + "x)";
+    }
+
+    private function onMochilaFechada(e:HtmlEvent):void {
+      if (e.target != mochila) return;
+      status.text = "mochila fechada";
+      aviso.mostrar(nomeDoHeroi() + " fechou a mochila.");
+    }
+  }
+}

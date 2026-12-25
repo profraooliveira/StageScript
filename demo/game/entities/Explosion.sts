@@ -1,0 +1,49 @@
+package game.entities {
+  import stagescript.display.Graphics;
+  import stagescript.display.Library;
+  import stagescript.display.MovieClip;
+  import stagescript.geom.ColorTransform;
+
+  public class Explosion extends MovieClip {
+    private static var defined:Boolean = false;
+
+    public function Explosion(color:uint) {
+      if (!defined) define();
+      Library.attach(this, "lunar.boom");
+      transform.colorTransform = tint(color);
+      addFrameScript(totalFrames - 1, finish);
+      gotoAndPlay("boom");
+    }
+
+    private function finish():void {
+      stop();
+      if (parent) parent.removeChild(this);
+    }
+
+    private static function tint(color:uint):ColorTransform {
+      var result:ColorTransform = new ColorTransform();
+      result.color = color;
+      return result;
+    }
+
+    private static function define():void {
+      defined = true;
+      var frames:Array = [null];
+      for (var step:int = 1; step <= 12; step++) {
+        frames.push(ring(step));
+      }
+      Library.define("lunar.boom", { frames: frames, labels: { boom: 2 }, frameRate: 30 });
+    }
+
+    private static function ring(step:int):Function {
+      return function(g:Graphics):void {
+        g.beginFill(0xffffff, 1 - step / 14);
+        for (var i:int = 0; i < 8; i++) {
+          var angle:Number = i * Math.PI / 4;
+          g.drawCircle(Math.cos(angle) * step * 4, Math.sin(angle) * step * 4, 6 - step * 0.4);
+        }
+        g.endFill();
+      };
+    }
+  }
+}

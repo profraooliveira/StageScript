@@ -1,0 +1,25 @@
+package game.entities {
+  public class Debris extends Entity {
+    private var speed:Number; // giro, em graus por quadro
+
+    public function Debris(fallSpeed:Number) {
+      super(fallSpeed);
+      speed = Math.random() * 6 - 3;
+      graphics.lineStyle(2, 0xffb38a);
+      graphics.beginFill(0x8a4b3c);
+      var sides:int = 7;
+      for (var i:int = 0; i <= sides; i++) {
+        var angle:Number = (i % sides) / sides * Math.PI * 2;
+        var radius:Number = 11 + (i % sides % 3) * 3;
+        if (i == 0) graphics.moveTo(radius, 0);
+        else graphics.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+      }
+      graphics.endFill();
+    }
+
+    override public function update():Boolean {
+      rotation += speed;
+      return super.update();
+    }
+  }
+}

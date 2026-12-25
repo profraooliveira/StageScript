@@ -1,0 +1,91 @@
+import { __field, __bm, Sprite, Event, MouseEvent, TextField, TextFieldAutoSize, TextFormat, __registerClass } from "stagescript";
+const __m = {};
+// Main.sts
+(() => {
+class Main extends Sprite {
+    static current = null;
+    static COLORS = [0xff5a5f, 0x00c2ff, 0x7cfc00, 0xffc400];
+    constructor() {
+        super();
+        __field(this, "ball", null);
+        __field(this, "label", null);
+        __field(this, "clicks", 0);
+        Main.current = this;
+        this.ball = new __m["shapes/Ball"](40);
+        this.ball.paint(Main.COLORS[0]);
+        this.ball.x = 120;
+        this.ball.y = 120;
+        // o clique é do palco: a bola em movimento não pode ser o alvo sob o dedo
+        this.ball.mouseEnabled = false;
+        this.addChild(this.ball);
+        this.label = new TextField();
+        this.label.defaultTextFormat = new TextFormat("Arial", 22, 0xffffff, true);
+        this.label.autoSize = TextFieldAutoSize.LEFT;
+        this.label.selectable = false;
+        this.label.x = 20;
+        this.label.y = 16;
+        this.addChild(this.label);
+        this.showCount();
+        this.addEventListener(Event.ENTER_FRAME, __bm(this, "onFrame"));
+        this.stage.addEventListener(MouseEvent.CLICK, __bm(this, "onClick"));
+    }
+    get count() { return ((this.clicks) | 0); }
+    reset() {
+        this.clicks = ((0) | 0);
+        this.ball.paint(Main.COLORS[0]);
+        this.showCount();
+    }
+    onFrame(e) {
+        this.ball.step(this.stage.stageWidth, this.stage.stageHeight);
+    }
+    onClick(e) {
+        (this.clicks = ((this.clicks + 1) | 0));
+        this.ball.paint(Main.COLORS[this.clicks % Main.COLORS.length]);
+        this.showCount();
+    }
+    showCount() {
+        this.label.text = "Cliques: " + this.clicks;
+    }
+}
+Main.prototype.ball = null;
+Main.prototype.label = null;
+Main.prototype.clicks = 0;
+__m["Main"] = Main;
+__registerClass("Main", Main);
+})();
+// shapes/Ball.sts
+(() => {
+class Ball extends Sprite {
+    constructor(radius = 30) {
+        super();
+        __field(this, "radius", NaN);
+        __field(this, "vx", 4);
+        __field(this, "vy", 3);
+        __field(this, "color", 0);
+        this.radius = radius;
+    }
+    paint(value) {
+        value = ((value) >>> 0);
+        this.color = ((value) >>> 0);
+        this.graphics.clear();
+        this.graphics.beginFill(value);
+        this.graphics.drawCircle(0, 0, this.radius);
+        this.graphics.endFill();
+    }
+    step(width, height) {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < this.radius || this.x > width - this.radius)
+            this.vx = -this.vx;
+        if (this.y < this.radius || this.y > height - this.radius)
+            this.vy = -this.vy;
+    }
+}
+Ball.prototype.radius = NaN;
+Ball.prototype.vx = 4;
+Ball.prototype.vy = 3;
+Ball.prototype.color = 0;
+__m["shapes/Ball"] = Ball;
+__registerClass("shapes.Ball", Ball);
+})();
+export default __m["Main"];

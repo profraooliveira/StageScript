@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StageScript — cena 3D</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 24px; font-family: system-ui, sans-serif; background: #15161c; color: #eee; }
+      html-stage { border-radius: 8px; }
+      #panel { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+      button { font: inherit; padding: 6px 14px; cursor: pointer; }
+    </style>
+    <link rel="stylesheet" href="../demo.css" />
+  </head>
+  <body>
+    <html-stage src="Main.sts" width="800" height="480" style="--w: 800; --h: 480" frame-rate="60"></html-stage>
+    <div id="panel" sts-class="ui.Panel">
+      <button id="btnRed" type="button">Vermelho</button>
+      <button id="btnBlue" type="button">Azul</button>
+      <button id="btnCream" type="button">Creme</button>
+      <button id="btnMetallic" type="button">Metálico</button>
+      <button id="btnUp" type="button">Suspensão +</button>
+      <button id="btnDown" type="button">Suspensão −</button>
+    </div>
+    <p class="mouse">Arraste para girar, use a roda para aproximar e clique em uma peça para pintá-la e ver o nome.</p>
+    <p class="toque">Arraste para girar, afaste ou aproxime dois dedos para o zoom e toque em uma peça para pintá-la e ver o nome.</p>
+    <script src="../../dist/stagescript.browser.js"></script>
+  </body>
+</html>

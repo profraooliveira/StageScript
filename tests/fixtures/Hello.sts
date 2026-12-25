@@ -1,0 +1,20 @@
+package {
+  import stagescript.display.Sprite;
+  import stagescript.events.Event;
+
+  public class Hello extends Sprite {
+    public var frames:int = 0;
+
+    public function Hello() {
+      graphics.beginFill(0x3366FF);
+      graphics.drawCircle(50, 50, 20);
+      graphics.endFill();
+      addEventListener(Event.ENTER_FRAME, onFrame);
+    }
+
+    private function onFrame(e:Event):void {
+      frames++;
+      x += 2;
+    }
+  }
+}

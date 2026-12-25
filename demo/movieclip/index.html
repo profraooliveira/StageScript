@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>StageScript — MovieClip: GIF, vídeo, Lottie e HTML</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 16px; font: 14px system-ui; background: #14141f; color: #eee; }
+      .row { display: flex; gap: 16px; align-items: flex-start; }
+      figure { margin: 0; width: 160px; }
+      figure > canvas, sts-movieclip { width: 160px; height: 120px; background: #222236; overflow: hidden; }
+      figcaption { margin-top: 4px; font: 12px ui-monospace, monospace; min-height: 32px; }
+      button { margin: 8px 8px 0 0; }
+      sts-frame { display: block; font: bold 48px system-ui; text-align: center; line-height: 120px; }
+      @keyframes slide { from { translate: 0 0; } to { translate: 120px 0; } }
+      .ball { width: 40px; height: 40px; margin-top: 40px; border-radius: 20px; background: #00c2ff; animation: slide 2s linear infinite; }
+    </style>
+  </head>
+  <body>
+    <div class="row" id="main">
+      <figure><canvas id="gif" width="160" height="120"></canvas><figcaption></figcaption></figure>
+      <figure><canvas id="video" width="160" height="120"></canvas><figcaption></figcaption></figure>
+      <figure><canvas id="lottie" width="160" height="120"></canvas><figcaption></figcaption></figure>
+      <figure>
+        <sts-movieclip id="html" frame-rate="4">
+          <sts-frame label="um" style="background: #e63946">1</sts-frame>
+          <sts-frame label="dois" style="background: #c77d00" duration="2">2–3</sts-frame>
+          <sts-frame style="background: #2a9d5c">4</sts-frame>
+          <sts-frame style="background: #3a56d4">5</sts-frame>
+          <sts-frame style="background: #8a2be2">6</sts-frame>
+        </sts-movieclip>
+        <figcaption></figcaption>
+      </figure>
+    </div>
+    <div>
+      <button id="play">play</button><button id="stop">stop</button><button id="goto">gotoAndStop(3)</button>
+    </div>
+    <p>sts-movieclip com <code>src</code> e com animação CSS:</p>
+    <div class="row" id="extra">
+      <figure><sts-movieclip id="hgif" src="anim.gif"></sts-movieclip><figcaption></figcaption></figure>
+      <figure><sts-movieclip id="hvideo" src="anim.webm" muted></sts-movieclip><figcaption></figcaption></figure>
+      <figure><sts-movieclip id="hlottie" src="anim.json" renderer="svg"></sts-movieclip><figcaption></figcaption></figure>
+      <figure><sts-movieclip id="hcss" frame-rate="30"><div class="ball"></div></sts-movieclip><figcaption></figcaption></figure>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

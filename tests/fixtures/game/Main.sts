@@ -1,0 +1,108 @@
+package game {
+  import stagescript.display.Sprite;
+  import stagescript.display.MovieClip;
+  import stagescript.display.Library;
+  import stagescript.events.Event;
+  import stagescript.events.MouseEvent;
+  import stagescript.events.TimerEvent;
+  import stagescript.utils.Timer;
+  import stagescript.utils.Dictionary;
+  import stagescript.utils.getQualifiedClassName;
+  import stagescript.utils.getDefinitionByName;
+  import stagescript.geom.Point;
+  import stagescript.text.TextField;
+  import game.enemies.Enemy;
+  import game.enemies.IHostile;
+
+  public class Main extends Sprite {
+    public var speed:Number = 4;
+    public var frames:int = 0;
+    public var clicks:int = 0;
+    public var ticks:int = 0;
+    public var done:Boolean;
+    public var stageInConstructor:Boolean = false;
+    public var enemies:Vector.<Enemy> = new Vector.<Enemy>();
+    public var clip:MovieClip;
+    public var scripted:Array = [];
+    private var lives:Dictionary = new Dictionary();
+    private var timer:Timer;
+    private var label:TextField = new TextField();
+
+    public function Main() {
+      stageInConstructor = stage != null && stage.stageWidth > 0;
+      graphics.lineStyle(2, 0x000000);
+      graphics.beginFill(0xFF0000);
+      graphics.drawCircle(0, 0, 20);
+      graphics.drawRect(0, 0, 10, 10);
+      graphics.endFill();
+
+      for (var i:int = 0; i < 3; i++) {
+        var enemy:Enemy = new Enemy(i * 10.7);
+        enemy.name = "enemy" + i;
+        enemies.push(addChild(enemy) as Enemy);
+        lives[enemy] = i + 1;
+      }
+
+      Library.define("Blink", { frames: [null, null, null, null], labels: { off: 3 } });
+      clip = new MovieClip();
+      Library.attach(clip, "Blink");
+      clip.addFrameScript(1, onSecondFrame, 2, function():void { scripted.push("third"); clip.stop(); });
+      addChild(clip);
+
+      label.text = "vidas";
+      addChild(label);
+
+      timer = new Timer(100, 3);
+      timer.addEventListener(TimerEvent.TIMER, onTimer);
+      timer.addEventListener(TimerEvent.TIMER_COMPLETE, onDone);
+      timer.start();
+
+      addEventListener(Event.ENTER_FRAME, onFrame);
+      addEventListener(MouseEvent.CLICK, onClick);
+    }
+
+    private function onFrame(e:Event):void { x += speed; frames++; }
+    private function onClick(e:MouseEvent):void { clicks++; }
+    private function onSecondFrame():void { scripted.push("second:" + clip.currentFrame); }
+    private function onTimer(e:TimerEvent):void { ticks++; }
+    private function onDone(e:TimerEvent):void { done = true; }
+
+    public function stopMoving():void { removeEventListener(Event.ENTER_FRAME, onFrame); }
+    public function click():void { dispatchEvent(new MouseEvent(MouseEvent.CLICK)); }
+    public function jump(to:*):void { clip.gotoAndStop(to); }
+
+    public function totalLives():int {
+      var sum:int = 0;
+      for each (var v:int in lives) sum += v;
+      return sum;
+    }
+
+    public function livingNames():Array {
+      var names:Array = [];
+      for (var k:Object in lives) names.push((k as Enemy).name);
+      return names;
+    }
+
+    public function kill(index:int):Boolean {
+      var target:Enemy = enemies[index];
+      delete lives[target];
+      removeChild(target);
+      return target in lives;
+    }
+
+    public function describe():Array {
+      var first:* = getChildByName("enemy0");
+      var positions:Array = [];
+      for each (var e:Enemy in enemies) positions.push(e.x);
+      return [
+        positions,
+        first is Enemy, first is Sprite, first is IHostile, first is MovieClip,
+        (first as MovieClip) == null, IHostile(first).attack(),
+        getQualifiedClassName(this), getQualifiedClassName(first),
+        getDefinitionByName("game.enemies.Enemy") == Enemy,
+        lives[first], lives[enemies[2]], int("7.9"), uint(-1),
+        Point.distance(new Point(0, 0), new Point(3, 4)), label.text, Enemy.created
+      ];
+    }
+  }
+}

@@ -1,0 +1,35 @@
+package ui {
+  import stagescript.events.Event;
+  import stagescript.events.MouseEvent;
+  import stagescript.html.HtmlSprite;
+  import stagescript.html.HtmlButton;
+
+  public class Panel extends HtmlSprite {
+    public var btnRed:HtmlButton;
+    public var btnBlue:HtmlButton;
+    public var btnCream:HtmlButton;
+    public var btnMetallic:HtmlButton;
+    public var btnUp:HtmlButton;
+    public var btnDown:HtmlButton;
+
+    public function Panel() {
+      addEventListener(Event.ADDED_TO_STAGE, onAdded);
+    }
+
+    private function onAdded(e:Event):void {
+      btnRed.addEventListener(MouseEvent.CLICK, onRed);
+      btnBlue.addEventListener(MouseEvent.CLICK, onBlue);
+      btnCream.addEventListener(MouseEvent.CLICK, onCream);
+      btnMetallic.addEventListener(MouseEvent.CLICK, onMetallic);
+      btnUp.addEventListener(MouseEvent.CLICK, onUp);
+      btnDown.addEventListener(MouseEvent.CLICK, onDown);
+    }
+
+    private function onRed(e:MouseEvent):void { Main.current.paint(0xc62828); }
+    private function onBlue(e:MouseEvent):void { Main.current.paint(0x1d5fd1); }
+    private function onCream(e:MouseEvent):void { Main.current.paint(0xe8e2d0); }
+    private function onMetallic(e:MouseEvent):void { Main.current.toggleMetallic(); }
+    private function onUp(e:MouseEvent):void { Main.current.suspension(0.1); }
+    private function onDown(e:MouseEvent):void { Main.current.suspension(-0.1); }
+  }
+}
