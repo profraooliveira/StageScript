@@ -156,8 +156,13 @@ npm install ../StageScript
 import { defineConfig } from "vite";
 import stagescript from "stagescript/vite";
 
-export default defineConfig({ plugins: [stagescript()] });
+export default defineConfig({
+  plugins: [stagescript()],
+  resolve: { dedupe: ["react", "react-dom"] },
+});
 ```
+
+Em projeto com React, mantenha o `dedupe`: a instalação por caminho local traz uma segunda cópia do React (a de `StageScript/node_modules`), que quebra o build de produção.
 
 Para o TypeScript aceitar `import` de `.sts`, no `tsconfig.json`: `"types": ["stagescript/sts"]`.
 
