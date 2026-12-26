@@ -68,3 +68,28 @@ describe("exemplos .sts da documentação", () => {
     }
   }
 });
+
+// instalado por pasta, o pacote enxerga o React de StageScript/node_modules: sem dedupe o bundle leva dois
+describe("configuração do Vite nos guias que usam React", () => {
+  const configs = documents
+    .filter((file) => file.startsWith("docs/guide/"))
+    .map((file) => ({ file, markdown: readFileSync(join(root, file), "utf8") as string }))
+    .filter(({ markdown }) => markdown.includes("stagescript/react"))
+    .flatMap(({ file, markdown }) =>
+      [...markdown.matchAll(/^```(?:ts|js)[^\n]*\n([\s\S]*?)^```$/gm)]
+        .filter((m) => m[1]!.includes("defineConfig"))
+        .map((m) => ({ file, line: markdown.slice(0, m.index).split("\n").length, source: m[1]! })),
+    );
+
+  it("há trechos para conferir", () => {
+    expect(configs.length).toBeGreaterThan(0);
+  });
+
+  for (const { file, line, source } of configs) {
+    it(`${file}:${line} declara dedupe de react e react-dom`, () => {
+      const dedupe = /\bdedupe\s*:\s*\[([^\]]*)\]/.exec(source)?.[1] ?? "";
+      const packages = [...dedupe.matchAll(/["']([^"']+)["']/g)].map((m) => m[1]);
+      expect(packages).toEqual(expect.arrayContaining(["react", "react-dom"]));
+    });
+  }
+});

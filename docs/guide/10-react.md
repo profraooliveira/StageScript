@@ -25,8 +25,13 @@ npm install ../StageScript react react-dom
 import { defineConfig } from "vite";
 import stagescript from "stagescript/vite";
 
-export default defineConfig({ plugins: [stagescript()] });
+export default defineConfig({
+  plugins: [stagescript()],
+  resolve: { dedupe: ["react", "react-dom"] },
+});
 ```
+
+O `dedupe` é necessário porque a instalação por caminho local traz uma segunda cópia do React (a de `StageScript/node_modules`), que quebra o build de produção: a página abre em branco.
 
 No `tsconfig.json`: `"types": ["stagescript/sts"]`.
 
